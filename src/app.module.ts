@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'node:path';
 import { AppResolver } from './app.resolver.js';
+import { UserModule } from './user/user.module.js';
 
 @Module({
   imports: [
@@ -26,6 +27,7 @@ import { AppResolver } from './app.resolver.js';
       // Solo en desarrollo. En producción usar migraciones.
       synchronize: process.env.DB_SYNCHRONIZE === 'true',
     }),
+    UserModule,
   ],
   providers: [AppResolver],
 })

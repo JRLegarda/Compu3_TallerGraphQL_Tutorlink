@@ -55,7 +55,8 @@ Patrón de clase: resolvers (no controllers REST), `@InputType` / `@ObjectType`,
 
 ### En progreso / siguiente (track User + Auth)
 
-- [ ] Entidad `User`, roles, JWT strategy, `GraphQlAuthGuard` y decorators `@Auth`.
+- [x] Entidad `User`, roles, JWT strategy, `GraphQlAuthGuard` y decorators `@Auth` / `@GetUser`.
+- [x] `UserModule` cableado (Passport + JwtModule + TypeORM); sin mutations aún.
 - [ ] Mutations `signup` / `login` y operaciones admin de usuarios.
 - [ ] Seed de usuarios demo.
 - [ ] Módulos Booking y Review (otros integrantes).
@@ -170,10 +171,17 @@ El schema generado vive en [`src/schema.gql`](src/schema.gql) (no editar a mano;
 
 ```text
 src/
-├── main.ts           # bootstrap: puerto, ValidationPipe, CORS
-├── app.module.ts     # Config + GraphQL + TypeORM
-├── app.resolver.ts   # query health
-└── schema.gql        # schema generado (code-first)
+├── main.ts                 # bootstrap: puerto, ValidationPipe, CORS
+├── app.module.ts           # Config + GraphQL + TypeORM + UserModule
+├── app.resolver.ts         # query health
+├── schema.gql              # schema generado (code-first)
+└── user/
+    ├── user.module.ts      # Passport JWT + TypeORM feature
+    ├── entities/user.entity.ts
+    ├── enums/user-role.enum.ts
+    ├── strategies/jwt.strategy.ts
+    ├── guards/             # GraphQlAuthGuard, UserRoleGuard
+    └── decorators/         # Auth, RoleProtected, GetUser
 ```
 
-Los módulos de dominio (`user`, `booking`, `review`, `seed`) se irán agregando en PRs siguientes.
+Próximo: `UserService` + `UserResolver` (`signup` / `login` / CRUD admin).
