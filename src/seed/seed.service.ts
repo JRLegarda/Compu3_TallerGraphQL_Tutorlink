@@ -76,11 +76,9 @@ export class SeedService {
     };
   }
 
-  /**
-   * Hoy solo existe la tabla user. Cuando existan booking/review,
-   * borrar en orden de FKs (review → booking → … → user).
-   */
+  /** Borra en orden de llaves foráneas: primero lo que depende de user. */
   private async deleteAll() {
+    await this.dataSource.query('DELETE FROM "booking"');
     await this.dataSource.query('DELETE FROM "user"');
   }
 }

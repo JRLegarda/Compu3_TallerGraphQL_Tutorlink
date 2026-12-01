@@ -13,6 +13,7 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 
 - [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
 - [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
+- [`docs/bookings.md`](docs/bookings.md) — módulo principal: estados, reglas y tipos de entrada
 
 ---
 
@@ -55,9 +56,15 @@ Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `
 - [x] Seed GraphQL `runSeed` (admin + estudiantes + tutores demo).
 - [x] Documentación de alcance, auth/roles y este README.
 
+### Hecho (track B — bookings)
+
+- [x] Módulo `Booking`: CRUD, flujo de estados, ownership y control de cruces de horario.
+- [x] `createUser` / `updateUser` para el admin.
+- [x] Errores GraphQL uniformes y sin stacktraces.
+- [x] Pruebas e2e (`test/booking.e2e-spec.ts`).
+
 ### Pendiente (equipo)
 
-- [ ] Módulo Booking (integrante B).
 - [ ] Módulo Review + fragments / evidencias (integrante C).
 - [ ] Deploy en nube + README/sustentación final (track A al cierre).
 
@@ -173,6 +180,8 @@ Schema: [`src/schema.gql`](src/schema.gql) (generado; no editar a mano).
 | `logout` | Mutation | JWT |
 | `users` | Query | JWT |
 | `user(id)` | Query | JWT |
+| `createUser(createUserInput)` | Mutation | JWT + `admin` |
+| `updateUser(id, updateUserInput)` | Mutation | JWT + `admin` |
 | `updateUserRoles` | Mutation | JWT + `admin` |
 | `deactivateUser` | Mutation | JWT + `admin` |
 
@@ -206,7 +215,40 @@ mutation UpdateRoles($id: ID!, $updateRolesInput: UpdateRolesInput!) {
 - Password 8–16; email único.
 - `admin` no se quita su propio rol admin ni se auto-desactiva.
 - `logout` / `deactivateUser` invalidan JWT vía `tokenVersion`.
-- Listar usuarios: autenticados. Modificar/desactivar: solo `admin`.
+- Listar usuarios: autenticados. Crear/modificar/desactivar: solo `admin`.
+- Eliminar un usuario es un borrado lógico (`deactivateUser`) para conservar su historial; `updateUser(isActive: true)` lo reactiva.
+- Cambiar la contraseña o desactivar con `updateUser` también invalida los JWT.
+
+---
+
+## Operaciones GraphQL (bookings)
+
+| Operación | Tipo | Auth |
+|---|---|---|
+| `createBooking` | Mutation | JWT + `student` |
+| `myBookings` / `booking(id)` | Query | JWT (participante; admin ve cualquiera en `booking`) |
+| `allBookings` | Query | JWT + `admin` |
+| `updateBooking` / `deleteBooking` | Mutation | estudiante dueño o `admin` |
+| `confirmBooking` / `completeBooking` | Mutation | tutor dueño o `admin` |
+| `cancelBooking` | Mutation | participante o `admin` |
+
+Detalle, ejemplos y reglas: [`docs/bookings.md`](docs/bookings.md).
+
+---
+
+## Manejo de errores
+
+Todos los errores llegan en `errors[]` con un `extensions.code` estable. En errores de validación,
+`extensions.details` lista cada campo inválido. Nunca se devuelven stacktraces.
+
+| `code` | Cuándo |
+|---|---|
+| `BAD_REQUEST` | Validación de input o regla de negocio |
+| `UNAUTHENTICATED` | Falta el JWT o no es válido |
+| `FORBIDDEN` | Rol insuficiente o recurso ajeno |
+| `NOT_FOUND` | El recurso no existe |
+| `CONFLICT` | Duplicado o cruce de horario |
+| `INTERNAL_SERVER_ERROR` | Fallo inesperado (el detalle solo queda en los logs) |
 
 ---
 
@@ -235,6 +277,9 @@ B y C: branches desde `dev` actualizado (`feature/bookings`, `feature/reviews-do
 | `pnpm run test` | Unit tests (Vitest) |
 | `pnpm run test:e2e` | E2E |
 
+Los E2E necesitan PostgreSQL y las variables de entorno **exportadas en la terminal** (por ejemplo `set -a; source .env; set +a`).
+Ejecutan `runSeed`, que **borra los datos** de la base configurada: no apuntarlos a producción.
+
 ---
 
 ## Estructura relevante
@@ -247,10 +292,12 @@ src/
 ├── schema.gql
 ├── common/dto/pagination.input.ts
 ├── user/                  # auth, roles, CRUD GraphQL
+├── booking/               # módulo principal
 └── seed/                  # runSeed (admin + demos)
 docs/
 ├── alcance-taller.md
-└── auth-y-roles.md
+├── auth-y-roles.md
+└── bookings.md
 ```
 
 Para Booking/Review: importar `UserModule` y reutilizar `@Auth()` / `@GetUser()` / `UserService`.

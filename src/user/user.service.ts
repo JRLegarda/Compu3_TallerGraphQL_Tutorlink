@@ -13,9 +13,11 @@ import bcrypt from 'bcrypt';
 import { isUUID } from 'class-validator';
 import { Repository } from 'typeorm';
 import { PaginationInput } from '../common/dto/pagination.input.js';
+import { CreateUserInput } from './dto/create-user.input.js';
 import { Login } from './dto/login.input.js';
 import { Register } from './dto/register.input.js';
 import { UpdateRolesInput } from './dto/update-roles.input.js';
+import { UpdateUserInput } from './dto/update-user.input.js';
 import { User } from './entities/user.entity.js';
 import { UserRole } from './enums/user-role.enum.js';
 import { JwtPayload } from './interfaces/jwt.interface.js';
@@ -105,6 +107,55 @@ export class UserService {
 
     await this.findOne(id);
     await this.userRepository.update(id, { roles });
+    return this.findOne(id);
+  }
+
+  /** Alta hecha por un admin: no devuelve token y permite elegir roles. */
+  async createByAdmin({ email, password, fullName, roles }: CreateUserInput) {
+    try {
+      const user = this.userRepository.create({
+        email: email.toLowerCase().trim(),
+        fullName: fullName.trim(),
+        password: this.encryptPassword(password),
+        roles: roles ?? [UserRole.STUDENT],
+        tokenVersion: 0,
+      });
+      const { id } = await this.userRepository.save(user);
+      return this.findOne(id);
+    } catch (error) {
+      this.handleException(error);
+    }
+  }
+
+  async update(id: string, input: UpdateUserInput, currentUser: User) {
+    if (id === currentUser.id && input.isActive === false) {
+      throw new BadRequestException('You cannot deactivate yourself');
+    }
+
+    const { email, password, fullName, isActive } = input;
+    const changes = {
+      ...(email !== undefined && { email: email.toLowerCase().trim() }),
+      ...(password !== undefined && {
+        password: this.encryptPassword(password),
+      }),
+      ...(fullName !== undefined && { fullName: fullName.trim() }),
+      ...(isActive !== undefined && { isActive }),
+    };
+    if (Object.keys(changes).length === 0) {
+      throw new BadRequestException('Send at least one field to update');
+    }
+
+    await this.findOne(id);
+    try {
+      await this.userRepository.update(id, changes);
+    } catch (error) {
+      this.handleException(error);
+    }
+
+    // Cambiar la contraseña o desactivar invalida las sesiones abiertas
+    if (password !== undefined || isActive === false) {
+      await this.userRepository.increment({ id }, 'tokenVersion', 1);
+    }
     return this.findOne(id);
   }
 
