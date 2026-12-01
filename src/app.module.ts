@@ -15,8 +15,15 @@ import { UserModule } from './user/user.module.js';
     ConfigModule.forRoot({ isGlobal: true }),
     GraphQLModule.forRoot<ApolloDriverConfig>({
       driver: ApolloDriver,
-      autoSchemaFile: join(process.cwd(), 'src/schema.gql'),
+      // En producción no existe src/: el schema se genera solo en memoria
+      autoSchemaFile:
+        process.env.NODE_ENV === 'production'
+          ? true
+          : join(process.cwd(), 'src/schema.gql'),
       sortSchema: true,
+      // Disponibles también en la nube para poder revisar el taller
+      graphiql: true,
+      introspection: true,
       context: ({ req }: { req: unknown }) => ({ req }),
       formatError: formatGraphQLError,
       includeStacktraceInErrorResponses: false,
@@ -29,6 +36,9 @@ import { UserModule } from './user/user.module.js';
       username: process.env.DB_USERNAME,
       password: process.env.DB_PASSWORD,
       autoLoadEntities: true,
+      // Muchos PostgreSQL gestionados exigen TLS
+      ssl:
+        process.env.DB_SSL === 'true' ? { rejectUnauthorized: false } : false,
       // Solo en desarrollo. En producción usar migraciones.
       synchronize: process.env.DB_SYNCHRONIZE === 'true',
     }),
