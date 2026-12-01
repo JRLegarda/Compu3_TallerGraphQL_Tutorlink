@@ -3,69 +3,19 @@
 # ------------------------------------------------------
 
 type AuthResponse {
-  id: String!
   email: String!
   fullName: String!
+  id: String!
   isActive: Boolean!
   roles: [UserRole!]!
   token: String!
 }
 
-type MessageResponse {
-  message: String!
-}
-
-"""
-Roles de TutorLink (admin ≈ superadmin; student ≈ usuario regular)
-"""
-enum UserRole {
-  STUDENT
-  TUTOR
-  ADMIN
-}
-
-type User {
-  id: ID!
+input CreateUserInput {
   email: String!
   fullName: String!
-  isActive: Boolean!
-  roles: [UserRole!]!
-}
-
-type Query {
-  """Liveness check for the GraphQL API"""
-  health: String!
-  me: User!
-  users(paginationInput: PaginationInput): [User!]!
-  user(id: ID!): User!
-}
-
-input PaginationInput {
-  limit: Int
-  skip: Int
-}
-
-type SeedResponse {
-  message: String!
-  admin: String!
-  students: Int!
-  tutors: Int!
-}
-
-type Mutation {
-  signup(signupInput: Register!): AuthResponse!
-  login(loginInput: Login!): AuthResponse!
-  logout: MessageResponse!
-  updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
-  deactivateUser(id: ID!): MessageResponse!
-  """Destructive seed: clears users and loads admin + demo students/tutors. Requires SEED_KEY."""
-  runSeed(key: String!): SeedResponse!
-}
-
-input Register {
-  email: String!
   password: String!
-  fullName: String!
+  roles: [UserRole!]
 }
 
 input Login {
@@ -73,6 +23,75 @@ input Login {
   password: String!
 }
 
+type MessageResponse {
+  message: String!
+}
+
+type Mutation {
+  createUser(createUserInput: CreateUserInput!): User!
+  deactivateUser(id: ID!): MessageResponse!
+  login(loginInput: Login!): AuthResponse!
+  logout: MessageResponse!
+
+  """
+  Destructive seed: clears users and loads admin + demo students/tutors. Requires SEED_KEY.
+  """
+  runSeed(key: String!): SeedResponse!
+  signup(signupInput: Register!): AuthResponse!
+  updateUser(id: ID!, updateUserInput: UpdateUserInput!): User!
+  updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
+}
+
+input PaginationInput {
+  limit: Int
+  skip: Int
+}
+
+type Query {
+  """Liveness check for the GraphQL API"""
+  health: String!
+  me: User!
+  user(id: ID!): User!
+  users(paginationInput: PaginationInput): [User!]!
+}
+
+input Register {
+  email: String!
+  fullName: String!
+  password: String!
+}
+
+type SeedResponse {
+  admin: String!
+  message: String!
+  students: Int!
+  tutors: Int!
+}
+
 input UpdateRolesInput {
   roles: [UserRole!]!
+}
+
+input UpdateUserInput {
+  email: String
+  fullName: String
+
+  """Permite reactivar usuarios"""
+  isActive: Boolean
+  password: String
+}
+
+type User {
+  email: String!
+  fullName: String!
+  id: ID!
+  isActive: Boolean!
+  roles: [UserRole!]!
+}
+
+"""Roles de TutorLink (admin ≈ superadmin; student ≈ usuario regular)"""
+enum UserRole {
+  ADMIN
+  STUDENT
+  TUTOR
 }

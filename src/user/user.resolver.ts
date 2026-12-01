@@ -3,10 +3,12 @@ import { PaginationInput } from '../common/dto/pagination.input.js';
 import { Auth } from './decorators/auth.decorator.js';
 import { GetUser } from './decorators/get-user.decorator.js';
 import { AuthResponse } from './dto/auth-response.type.js';
+import { CreateUserInput } from './dto/create-user.input.js';
 import { Login } from './dto/login.input.js';
 import { MessageResponse } from './dto/message-response.type.js';
 import { Register } from './dto/register.input.js';
 import { UpdateRolesInput } from './dto/update-roles.input.js';
+import { UpdateUserInput } from './dto/update-user.input.js';
 import { User } from './entities/user.entity.js';
 import { UserRole } from './enums/user-role.enum.js';
 import { UserService } from './user.service.js';
@@ -50,6 +52,22 @@ export class UserResolver {
   @Auth()
   user(@Args('id', { type: () => ID }) id: string) {
     return this.userService.findOne(id);
+  }
+
+  @Mutation(() => User, { name: 'createUser' })
+  @Auth(UserRole.ADMIN)
+  createUser(@Args('createUserInput') createUserInput: CreateUserInput) {
+    return this.userService.createByAdmin(createUserInput);
+  }
+
+  @Mutation(() => User, { name: 'updateUser' })
+  @Auth(UserRole.ADMIN)
+  updateUser(
+    @Args('id', { type: () => ID }) id: string,
+    @Args('updateUserInput') updateUserInput: UpdateUserInput,
+    @GetUser() admin: User,
+  ) {
+    return this.userService.update(id, updateUserInput, admin);
   }
 
   @Mutation(() => User, { name: 'updateUserRoles' })
