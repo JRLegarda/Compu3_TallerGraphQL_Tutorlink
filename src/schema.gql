@@ -45,12 +45,21 @@ input PaginationInput {
   skip: Int
 }
 
+type SeedResponse {
+  message: String!
+  admin: String!
+  students: Int!
+  tutors: Int!
+}
+
 type Mutation {
   signup(signupInput: Register!): AuthResponse!
   login(loginInput: Login!): AuthResponse!
   logout: MessageResponse!
   updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
   deactivateUser(id: ID!): MessageResponse!
+  """Destructive seed: clears users and loads admin + demo students/tutors. Requires SEED_KEY."""
+  runSeed(key: String!): SeedResponse!
 }
 
 input Register {

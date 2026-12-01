@@ -1,26 +1,29 @@
 # TutorLink GraphQL
 
-API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repositorio traduce a GraphQL la API REST del taller NestJS ([Compu3-TallerNest_TutorLink](https://github.com/)), manteniendo las reglas de negocio y usando el estilo Nest + Apollo visto en clase (`2026-2-graphql-basics`).
+API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repositorio traduce a GraphQL la API REST del taller NestJS, manteniendo las reglas de negocio y usando el estilo Nest + Apollo visto en clase (`2026-2-graphql-basics`).
 
 | | |
 |---|---|
 | **Curso** | Computación en Internet III |
 | **Taller** | Backend GraphQL (Node.js + TypeScript) |
 | **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
-| **Playground** | `http://localhost:9000/graphql` |
+| **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
+
+**Docs del track A**
+
+- [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
+- [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
 
 ---
-
-Detalle del mapeo enunciado ↔ dominio TutorLink: [`docs/alcance-taller.md`](docs/alcance-taller.md).
 
 ## Objetivo del taller
 
 Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 
-- Gestión de usuarios con roles (`admin` ≈ superadmin, `student` ≈ usuario regular; se podrá extender con `tutor` según el dominio TutorLink).
+- Gestión de usuarios con roles (`admin` ≈ superadmin, `student` ≈ usuario regular; `tutor` por dominio TutorLink).
 - Autenticación/autorización con JWT.
-- Módulo principal con CRUD y ownership (p. ej. reservas / bookings).
-- Módulo relacionado (p. ej. reseñas / reviews) vinculado al principal.
+- Módulo principal con CRUD y ownership (bookings — integrante B).
+- Módulo relacionado (reviews — integrante C).
 - Consultas, mutaciones, fragments, validaciones y manejo de errores.
 - README, evidencias de prueba y despliegue en nube.
 
@@ -31,43 +34,38 @@ Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 | Tecnología | Uso |
 |---|---|
 | NestJS 12 | Framework modular |
-| GraphQL + Apollo (`@nestjs/graphql`, `@nestjs/apollo`) | API GraphQL code-first (`autoSchemaFile` → `src/schema.gql`) |
+| GraphQL + Apollo | API code-first (`autoSchemaFile` → `src/schema.gql`) |
 | TypeORM + PostgreSQL | Persistencia |
-| Passport JWT + bcrypt | Auth (próximos PRs) |
+| Passport JWT + bcrypt | Auth |
 | class-validator / class-transformer | Validación de inputs |
 | pnpm | Gestor de paquetes |
 
-Patrón de clase: resolvers (no controllers REST), `@InputType` / `@ObjectType`, `GraphQLModule` con `ApolloDriver`, guards GraphQL para JWT/roles.
+Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `@Auth(...roles)`.
 
 ---
 
 ## Estado actual del proyecto
 
-### Hecho
+### Hecho (track A — base users/auth)
 
-- [x] Scaffold Nest + dependencias GraphQL, TypeORM, JWT, Passport, bcrypt.
-- [x] `ConfigModule` global.
-- [x] `GraphQLModule` (Apollo, schema en `src/schema.gql`, context con `req` para auth futura).
-- [x] `TypeOrmModule` conectado a PostgreSQL (`DB_*`, `DB_SYNCHRONIZE`).
-- [x] Query de salud `health` para verificar el playground.
-- [x] Bootstrap en puerto `9000`, `ValidationPipe` global, CORS (sin REST de ejemplo).
-- [x] `.env.example` y este README.
+- [x] Scaffold Nest + dependencias GraphQL / TypeORM / JWT / Passport / bcrypt.
+- [x] `ConfigModule`, `GraphQLModule` (Apollo), `TypeOrmModule`, bootstrap puerto `9000`.
+- [x] Entidad `User`, roles, JWT (`tokenVersion`), guards y decorators GraphQL.
+- [x] Ops: `signup`, `login`, `logout`, `me`, `users`, `user`, `updateUserRoles`, `deactivateUser`.
+- [x] Seed GraphQL `runSeed` (admin + estudiantes + tutores demo).
+- [x] Documentación de alcance, auth/roles y este README.
 
-### En progreso / siguiente (track User + Auth)
+### Pendiente (equipo)
 
-- [x] Entidad `User`, roles, JWT strategy, `GraphQlAuthGuard` y decorators `@Auth` / `@GetUser`.
-- [x] `UserModule` cableado (Passport + JwtModule + TypeORM).
-- [x] Mutations `signup` / `login`, `logout`, queries `me` / `users` / `user`.
-- [x] Mutations admin `updateUserRoles` / `deactivateUser` (rol `admin` ≈ superadmin).
-- [ ] Seed de usuarios demo.
-- [ ] Módulos Booking y Review (otros integrantes).
-- [ ] Fragments, colección de pruebas, deploy y docs finales.
+- [ ] Módulo Booking (integrante B).
+- [ ] Módulo Review + fragments / evidencias (integrante C).
+- [ ] Deploy en nube + README/sustentación final (track A al cierre).
 
-### Dominio TutorLink (referencia REST → GraphQL)
+### Dominio TutorLink (REST → GraphQL)
 
 | REST (Nest) | GraphQL (este repo) | Responsable |
 |---|---|---|
-| Users + JWT + roles | `User` module | Integrante A (base) |
+| Users + JWT + roles | `User` + `Seed` | Integrante A |
 | Bookings | Módulo principal | Integrante B |
 | Reviews | Módulo relacionado | Integrante C |
 
@@ -75,7 +73,7 @@ Patrón de clase: resolvers (no controllers REST), `@InputType` / `@ObjectType`,
 
 ## Requisitos
 
-- Node.js **22 LTS** recomendado (evita warnings de engines con Node 25).
+- Node.js **22 LTS** recomendado
 - pnpm
 - PostgreSQL 14+ con una base vacía
 
@@ -88,7 +86,7 @@ pnpm rebuild bcrypt
 
 ---
 
-## Configuración
+## Cómo correr en local
 
 1. Instalar dependencias:
 
@@ -96,153 +94,133 @@ pnpm rebuild bcrypt
 pnpm install
 ```
 
-2. Copiar variables de entorno:
+2. Copiar entorno:
 
 ```bash
 cp .env.example .env
 ```
 
-Ajusta `DB_*` y `JWT_SECRET` a tu entorno local.
+Ajusta `DB_*`, `JWT_SECRET`, `SEED_KEY` y `ADMIN_*`.
 
-3. Asegúrate de que PostgreSQL esté corriendo y exista la base `DB_NAME`.
+3. PostgreSQL arriba y base `DB_NAME` creada.
 
-4. Arrancar en modo watch:
+4. Arrancar:
 
 ```bash
 pnpm run start:dev
 ```
 
-5. Abrir el playground: [http://localhost:9000/graphql](http://localhost:9000/graphql)
+5. Playground: [http://localhost:9000/graphql](http://localhost:9000/graphql)
+
+6. Cargar datos demo:
+
+```graphql
+mutation {
+  runSeed(key: "mi-clave-seed") {
+    message
+    admin
+    students
+    tutors
+  }
+}
+```
+
+7. Login admin (valores de `.env`):
+
+```graphql
+mutation {
+  login(loginInput: {
+    email: "admin@tutorlink.com"
+    password: "Secreta123"
+  }) {
+    token
+    roles
+  }
+}
+```
+
+8. En HTTP Headers del playground:
+
+```http
+Authorization: Bearer <token>
+```
 
 ### Variables de entorno
 
 | Variable | Descripción |
 |---|---|
 | `PORT` | Puerto HTTP (default `9000`) |
-| `DB_HOST` | Host de PostgreSQL |
-| `DB_PORT` | Puerto DB (default `5432`) |
-| `DB_NAME` | Nombre de la base |
-| `DB_USERNAME` | Usuario DB |
-| `DB_PASSWORD` | Password DB |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` | PostgreSQL |
 | `DB_SYNCHRONIZE` | `true` solo en desarrollo |
-| `JWT_SECRET` | Secreto para firmar JWT (obligatorio cuando exista auth) |
+| `JWT_SECRET` | Secreto para firmar JWT |
+| `JWT_EXPIRES_IN` | Expiración (default `1h`) |
+| `SEED_KEY` | Clave de la mutation `runSeed` |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME` | Admin creado por el seed |
 
 ---
 
-## Operaciones GraphQL (users + auth)
+## Operaciones GraphQL (users + auth + seed)
 
-El schema generado vive en [`src/schema.gql`](src/schema.gql) (no editar a mano; lo regenera Nest al arrancar).
+Schema: [`src/schema.gql`](src/schema.gql) (generado; no editar a mano).
 
 | Operación | Tipo | Auth |
 |---|---|---|
 | `health` | Query | Pública |
+| `runSeed(key)` | Mutation | Clave `SEED_KEY` (destructiva) |
 | `signup` | Mutation | Pública |
 | `login` | Mutation | Pública |
 | `me` | Query | JWT |
-| `logout` | Mutation | JWT (invalida token vía `tokenVersion`) |
-| `users` | Query | JWT (cualquier usuario autenticado) |
+| `logout` | Mutation | JWT |
+| `users` | Query | JWT |
 | `user(id)` | Query | JWT |
-| `updateUserRoles` | Mutation | JWT + rol `admin` |
-| `deactivateUser` | Mutation | JWT + rol `admin` |
+| `updateUserRoles` | Mutation | JWT + `admin` |
+| `deactivateUser` | Mutation | JWT + `admin` |
 
-### Auth header
+Cuentas demo tras el seed: ver [`docs/auth-y-roles.md`](docs/auth-y-roles.md).
 
-Después de `signup` o `login`, copia el `token` y envíalo en HTTP Headers del playground:
-
-```http
-Authorization: Bearer <token>
-```
-
-### Ejemplos
+### Ejemplos rápidos
 
 ```graphql
-query Health {
-  health
-}
-```
+query Health { health }
 
-```graphql
-mutation Signup($signupInput: Register!) {
-  signup(signupInput: $signupInput) {
-    id
-    email
-    fullName
-    roles
-    token
-  }
-}
-```
-
-```json
-{
-  "signupInput": {
-    "email": "ana@example.com",
-    "password": "Secreta123",
-    "fullName": "Ana Pérez"
-  }
-}
-```
-
-```graphql
-mutation Login($loginInput: Login!) {
-  login(loginInput: $loginInput) {
-    token
-    roles
-  }
-}
-```
-
-```graphql
 query Me {
-  me {
-    id
-    email
-    fullName
-    roles
-  }
+  me { id email fullName roles }
 }
-```
 
-```graphql
 query Users($paginationInput: PaginationInput) {
   users(paginationInput: $paginationInput) {
-    id
-    email
-    fullName
-    roles
-    isActive
+    id email fullName roles isActive
   }
 }
-```
 
-```graphql
 mutation UpdateRoles($id: ID!, $updateRolesInput: UpdateRolesInput!) {
   updateUserRoles(id: $id, updateRolesInput: $updateRolesInput) {
-    id
-    roles
+    id roles
   }
 }
 ```
 
 ### Reglas de negocio (users)
 
-- Todo usuario nuevo nace como `student`.
-- Password 8–16 caracteres; email único (conflicto → error GraphQL).
-- `admin` no puede quitarse su propio rol admin ni desactivarse a sí mismo.
-- `logout` / `deactivateUser` incrementan `tokenVersion` y invalidan JWTs previos.
+- `signup` → siempre rol `student`.
+- Password 8–16; email único.
+- `admin` no se quita su propio rol admin ni se auto-desactiva.
+- `logout` / `deactivateUser` invalidan JWT vía `tokenVersion`.
 - Listar usuarios: autenticados. Modificar/desactivar: solo `admin`.
 
 ---
 
 ## Flujo de Git del equipo
 
-- **`dev`**: rama base de integración. Todas las feature branches y PRs apuntan a `dev`.
-- **`main`**: solo al final del taller (entrega).
-- Branches sugeridas del track A (users/auth/base):
-  - `feature/graphql-typeorm-setup` (este PR)
+- **`dev`**: integración continua. Todas las PRs apuntan aquí.
+- **`main`**: solo al cerrar el taller.
+- Track A (cerrado en código de users/auth/seed):
+  - `feature/graphql-typeorm-setup`
   - `feature/user-auth-infrastructure`
   - `feature/user-auth-operations`
   - `feature/seed-and-user-docs`
+
+B y C: branches desde `dev` actualizado (`feature/bookings`, `feature/reviews-docs`).
 
 ---
 
@@ -263,17 +241,16 @@ mutation UpdateRoles($id: ID!, $updateRolesInput: UpdateRolesInput!) {
 
 ```text
 src/
-├── main.ts                 # bootstrap: puerto, ValidationPipe, CORS
-├── app.module.ts           # Config + GraphQL + TypeORM + UserModule
-├── app.resolver.ts         # query health
-├── schema.gql              # schema generado (code-first)
-└── user/
-    ├── user.module.ts      # Passport JWT + TypeORM feature
-    ├── entities/user.entity.ts
-    ├── enums/user-role.enum.ts
-    ├── strategies/jwt.strategy.ts
-    ├── guards/             # GraphQlAuthGuard, UserRoleGuard
-    └── decorators/         # Auth, RoleProtected, GetUser
+├── main.ts
+├── app.module.ts          # Config + GraphQL + TypeORM + User + Seed
+├── app.resolver.ts        # health
+├── schema.gql
+├── common/dto/pagination.input.ts
+├── user/                  # auth, roles, CRUD GraphQL
+└── seed/                  # runSeed (admin + demos)
+docs/
+├── alcance-taller.md
+└── auth-y-roles.md
 ```
 
-Próximo track A: seed de admin/usuarios demo. B/C pueden consumir `@Auth()` y `UserService`.
+Para Booking/Review: importar `UserModule` y reutilizar `@Auth()` / `@GetUser()` / `UserService`.
