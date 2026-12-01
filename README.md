@@ -1,114 +1,179 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# TutorLink GraphQL
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repositorio traduce a GraphQL la API REST del taller NestJS ([Compu3-TallerNest_TutorLink](https://github.com/)), manteniendo las reglas de negocio y usando el estilo Nest + Apollo visto en clase (`2026-2-graphql-basics`).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+| | |
+|---|---|
+| **Curso** | Computación en Internet III |
+| **Taller** | Backend GraphQL (Node.js + TypeScript) |
+| **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
+| **Playground** | `http://localhost:9000/graphql` |
 
-## Description
+---
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+Detalle del mapeo enunciado ↔ dominio TutorLink: [`docs/alcance-taller.md`](docs/alcance-taller.md).
 
-## Project setup
+## Objetivo del taller
+
+Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
+
+- Gestión de usuarios con roles (`admin` ≈ superadmin, `student` ≈ usuario regular; se podrá extender con `tutor` según el dominio TutorLink).
+- Autenticación/autorización con JWT.
+- Módulo principal con CRUD y ownership (p. ej. reservas / bookings).
+- Módulo relacionado (p. ej. reseñas / reviews) vinculado al principal.
+- Consultas, mutaciones, fragments, validaciones y manejo de errores.
+- README, evidencias de prueba y despliegue en nube.
+
+---
+
+## Stack
+
+| Tecnología | Uso |
+|---|---|
+| NestJS 12 | Framework modular |
+| GraphQL + Apollo (`@nestjs/graphql`, `@nestjs/apollo`) | API GraphQL code-first (`autoSchemaFile` → `src/schema.gql`) |
+| TypeORM + PostgreSQL | Persistencia |
+| Passport JWT + bcrypt | Auth (próximos PRs) |
+| class-validator / class-transformer | Validación de inputs |
+| pnpm | Gestor de paquetes |
+
+Patrón de clase: resolvers (no controllers REST), `@InputType` / `@ObjectType`, `GraphQLModule` con `ApolloDriver`, guards GraphQL para JWT/roles.
+
+---
+
+## Estado actual del proyecto
+
+### Hecho
+
+- [x] Scaffold Nest + dependencias GraphQL, TypeORM, JWT, Passport, bcrypt.
+- [x] `ConfigModule` global.
+- [x] `GraphQLModule` (Apollo, schema en `src/schema.gql`, context con `req` para auth futura).
+- [x] `TypeOrmModule` conectado a PostgreSQL (`DB_*`, `DB_SYNCHRONIZE`).
+- [x] Query de salud `health` para verificar el playground.
+- [x] Bootstrap en puerto `9000`, `ValidationPipe` global, CORS (sin REST de ejemplo).
+- [x] `.env.example` y este README.
+
+### En progreso / siguiente (track User + Auth)
+
+- [ ] Entidad `User`, roles, JWT strategy, `GraphQlAuthGuard` y decorators `@Auth`.
+- [ ] Mutations `signup` / `login` y operaciones admin de usuarios.
+- [ ] Seed de usuarios demo.
+- [ ] Módulos Booking y Review (otros integrantes).
+- [ ] Fragments, colección de pruebas, deploy y docs finales.
+
+### Dominio TutorLink (referencia REST → GraphQL)
+
+| REST (Nest) | GraphQL (este repo) | Responsable |
+|---|---|---|
+| Users + JWT + roles | `User` module | Integrante A (base) |
+| Bookings | Módulo principal | Integrante B |
+| Reviews | Módulo relacionado | Integrante C |
+
+---
+
+## Requisitos
+
+- Node.js **22 LTS** recomendado (evita warnings de engines con Node 25).
+- pnpm
+- PostgreSQL 14+ con una base vacía
+
+Si pnpm bloquea scripts nativos (`ERR_PNPM_IGNORED_BUILDS` en `bcrypt`):
 
 ```bash
-$ pnpm install
+pnpm approve-builds
+pnpm rebuild bcrypt
 ```
 
-## Compile and run the project
+---
+
+## Configuración
+
+1. Instalar dependencias:
 
 ```bash
-# development
-$ pnpm run start
-
-# watch mode
-$ pnpm run start:dev
-
-# production mode
-$ pnpm run start:prod
+pnpm install
 ```
 
-## Run tests
+2. Copiar variables de entorno:
 
 ```bash
-# unit tests
-$ pnpm run test
-
-# e2e tests
-$ pnpm run test:e2e
-
-# test coverage
-$ pnpm run test:cov
+cp .env.example .env
 ```
 
-## Deployment
+Ajusta `DB_*` y `JWT_SECRET` a tu entorno local.
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
+3. Asegúrate de que PostgreSQL esté corriendo y exista la base `DB_NAME`.
 
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+4. Arrancar en modo watch:
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+pnpm run start:dev
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+5. Abrir el playground: [http://localhost:9000/graphql](http://localhost:9000/graphql)
 
-## Observability
+### Variables de entorno
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+| Variable | Descripción |
+|---|---|
+| `PORT` | Puerto HTTP (default `9000`) |
+| `DB_HOST` | Host de PostgreSQL |
+| `DB_PORT` | Puerto DB (default `5432`) |
+| `DB_NAME` | Nombre de la base |
+| `DB_USERNAME` | Usuario DB |
+| `DB_PASSWORD` | Password DB |
+| `DB_SYNCHRONIZE` | `true` solo en desarrollo |
+| `JWT_SECRET` | Secreto para firmar JWT (obligatorio cuando exista auth) |
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+---
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+## Operaciones GraphQL disponibles ahora
 
-## Resources
+```graphql
+query Health {
+  health
+}
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Respuesta esperada: `{ "data": { "health": "ok" } }`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+El schema generado vive en [`src/schema.gql`](src/schema.gql) (no editar a mano; lo regenera Nest al arrancar).
 
-## Support
+---
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+## Flujo de Git del equipo
 
-## Stay in touch
+- **`dev`**: rama base de integración. Todas las feature branches y PRs apuntan a `dev`.
+- **`main`**: solo al final del taller (entrega).
+- Branches sugeridas del track A (users/auth/base):
+  - `feature/graphql-typeorm-setup` (este PR)
+  - `feature/user-auth-infrastructure`
+  - `feature/user-auth-operations`
+  - `feature/seed-and-user-docs`
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+---
 
-## License
+## Scripts
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+| Comando | Descripción |
+|---|---|
+| `pnpm run start:dev` | API en watch |
+| `pnpm run build` | Compilar a `dist/` |
+| `pnpm run start:prod` | Correr build |
+| `pnpm run lint` | oxlint |
+| `pnpm run test` | Unit tests (Vitest) |
+| `pnpm run test:e2e` | E2E |
+
+---
+
+## Estructura relevante
+
+```text
+src/
+├── main.ts           # bootstrap: puerto, ValidationPipe, CORS
+├── app.module.ts     # Config + GraphQL + TypeORM
+├── app.resolver.ts   # query health
+└── schema.gql        # schema generado (code-first)
+```
+
+Los módulos de dominio (`user`, `booking`, `review`, `seed`) se irán agregando en PRs siguientes.
