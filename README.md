@@ -1,114 +1,281 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="120" alt="Nest Logo" /></a>
-</p>
+# TutorLink GraphQL
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repositorio traduce a GraphQL la API REST del taller NestJS, manteniendo las reglas de negocio y usando el estilo Nest + Apollo visto en clase (`2026-2-graphql-basics`).
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg" alt="Donate us"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow" alt="Follow us on Twitter"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+| | |
+|---|---|
+| **Curso** | Computación en Internet III |
+| **Taller** | Backend GraphQL (Node.js + TypeScript) |
+| **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
+| **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
-## Description
+**Docs:**
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+- [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
+- [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
+- [`docs/despliegue.md`](docs/despliegue.md) — Docker y Render
+- [`docs/bookings.md`](docs/bookings.md) — módulo principal: estados, reglas y tipos de entrada
 
-## Project setup
+---
 
-```bash
-$ pnpm install
-```
+## Objetivo del taller
 
-## Compile and run the project
+Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 
-```bash
-# development
-$ pnpm run start
+- Gestión de usuarios con roles (`admin` ≈ superadmin, `student` ≈ usuario regular; `tutor` por dominio TutorLink).
+- Autenticación/autorización con JWT.
+- Módulo principal con CRUD y ownership (bookings — integrante B).
+- Módulo relacionado (reviews — integrante C).
+- Consultas, mutaciones, fragments, validaciones y manejo de errores.
+- README, evidencias de prueba y despliegue en nube.
 
-# watch mode
-$ pnpm run start:dev
+---
 
-# production mode
-$ pnpm run start:prod
-```
+## Stack
 
-## Run tests
+| Tecnología | Uso |
+|---|---|
+| NestJS 12 | Framework modular |
+| GraphQL + Apollo | API code-first (`autoSchemaFile` → `src/schema.gql`) |
+| TypeORM + PostgreSQL | Persistencia |
+| Passport JWT + bcrypt | Auth |
+| class-validator / class-transformer | Validación de inputs |
+| pnpm | Gestor de paquetes |
 
-```bash
-# unit tests
-$ pnpm run test
+Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `@Auth(...roles)`.
 
-# e2e tests
-$ pnpm run test:e2e
+---
 
-# test coverage
-$ pnpm run test:cov
-```
+## Requisitos
 
-## Deployment
+- Node.js **22 LTS** recomendado
+- pnpm
+- PostgreSQL 14+ con una base vacía
 
-When you're ready to deploy your NestJS application to production, there are some key steps you can take to ensure it runs as efficiently as possible. Check out the [deployment documentation](https://docs.nestjs.com/deployment) for more information.
-
-If you are looking for a cloud-based platform to deploy your NestJS application, check out [Mau](https://mau.nestjs.com), our official platform for deploying NestJS applications on AWS. Mau makes deployment straightforward and fast, requiring just a few simple steps:
+Si pnpm bloquea scripts nativos (`ERR_PNPM_IGNORED_BUILDS` en `bcrypt`):
 
 ```bash
-$ pnpm install -g @nestjs/mau
-$ mau deploy
+pnpm approve-builds
+pnpm rebuild bcrypt
 ```
 
-With Mau, you can deploy your application in just a few clicks, allowing you to focus on building features rather than managing infrastructure.
+---
 
-## Observability
+## Cómo correr en local
 
-In production applications, observability is essential for understanding how your system behaves, detecting issues early, and maintaining reliable performance.
+1. Instalar dependencias:
 
-[NestJS Observe](https://observe.nestjs.com) automatically instruments your NestJS application, giving you deep visibility into your system with minimal setup:
+```bash
+pnpm install
+```
 
-- **Distributed tracing:** Follow requests across services and understand how they flow through your system.
-- **Waterfall analysis:** Visualize request execution and identify slow operations, bottlenecks, and unexpected delays.
-- **Performance analysis:** Analyze application performance in real time and quickly pinpoint areas that need optimization.
-- **Metrics:** Track key application and infrastructure metrics to understand system health and performance trends.
-- **Logging:** Centralize and correlate logs with traces and other telemetry to make debugging easier.
-- **Error tracking:** Detect errors quickly and investigate their root causes with the surrounding context.
-- **SLA monitoring:** Track service-level objectives and identify when your application is approaching or exceeding defined thresholds.
-- **Alarms and alerts:** Set up alerts for critical errors, performance degradation, SLA violations, and other anomalies so your team can react quickly.
+2. Copiar entorno:
 
-## Resources
+```bash
+cp .env.example .env
+```
 
-Check out a few resources that may come in handy when working with NestJS:
+Ajusta `DB_*`, `JWT_SECRET`, `SEED_KEY` y `ADMIN_*`.
 
-- Visit the [NestJS Documentation](https://docs.nestjs.com) to learn more about the framework.
-- For questions and support, please visit our [Discord channel](https://discord.gg/G7Qnnhy).
-- To dive deeper and get more hands-on experience, check out our official video [courses](https://courses.nestjs.com/).
-- Deploy your application to AWS with the help of [NestJS Mau](https://mau.nestjs.com) in just a few clicks.
-- Auto-instrument your application with [NestJS Observer](https://observer.nestjs.com). Distributed tracing, metrics, and logging made easy. Error tracking and performance monitoring for your NestJS applications.
-- Visualize your application graph and interact with the NestJS application in real-time using [NestJS Devtools](https://devtools.nestjs.com).
-- Need help with your project (part-time to full-time)? Check out our official [enterprise support](https://enterprise.nestjs.com).
-- To stay in the loop and get updates, follow us on [X](https://x.com/nestframework) and [LinkedIn](https://linkedin.com/company/nestjs).
-- Looking for a job, or have a job to offer? Check out our official [Jobs board](https://jobs.nestjs.com).
+3. PostgreSQL arriba y base `DB_NAME` creada.
 
-## Support
+4. Arrancar:
 
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
+```bash
+pnpm run start:dev
+```
 
-## Stay in touch
+5. Playground: [http://localhost:9000/graphql](http://localhost:9000/graphql)
 
-- Author - [Kamil Myśliwiec](https://twitter.com/kammysliwiec)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
+6. Cargar datos demo:
 
-## License
+```graphql
+mutation {
+  runSeed(key: "mi-clave-seed") {
+    message
+    admin
+    students
+    tutors
+  }
+}
+```
 
-Nest is [MIT licensed](https://github.com/nestjs/nest/blob/master/LICENSE).
+7. Login admin (valores de `.env`):
+
+```graphql
+mutation {
+  login(loginInput: {
+    email: "admin@tutorlink.com"
+    password: "Secreta123"
+  }) {
+    token
+    roles
+  }
+}
+```
+
+8. En HTTP Headers del playground:
+
+```http
+Authorization: Bearer <token>
+```
+
+### Variables de entorno
+
+| Variable | Descripción |
+|---|---|
+| `PORT` | Puerto HTTP (default `9000`) |
+| `DB_HOST` / `DB_PORT` / `DB_NAME` / `DB_USERNAME` / `DB_PASSWORD` | PostgreSQL |
+| `DB_SYNCHRONIZE` | `true` solo en desarrollo |
+| `JWT_SECRET` | Secreto para firmar JWT |
+| `JWT_EXPIRES_IN` | Expiración (default `1h`) |
+| `SEED_KEY` | Clave de la mutation `runSeed` |
+| `DB_SSL` | `true` si PostgreSQL exige TLS |
+| `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME` | Admin creado por el seed |
+
+---
+
+## Operaciones GraphQL (users + auth + seed)
+
+Schema: [`src/schema.gql`](src/schema.gql) (generado; no editar a mano).
+
+| Operación | Tipo | Auth |
+|---|---|---|
+| `health` | Query | Pública |
+| `runSeed(key)` | Mutation | Clave `SEED_KEY` (destructiva) |
+| `signup` | Mutation | Pública |
+| `login` | Mutation | Pública |
+| `me` | Query | JWT |
+| `logout` | Mutation | JWT |
+| `users` | Query | JWT |
+| `user(id)` | Query | JWT |
+| `createUser(createUserInput)` | Mutation | JWT + `admin` |
+| `updateUser(id, updateUserInput)` | Mutation | JWT + `admin` |
+| `updateUserRoles` | Mutation | JWT + `admin` |
+| `deactivateUser` | Mutation | JWT + `admin` |
+
+Cuentas demo tras el seed: ver [`docs/auth-y-roles.md`](docs/auth-y-roles.md).
+
+### Ejemplos rápidos
+
+```graphql
+query Health { health }
+
+query Me {
+  me { id email fullName roles }
+}
+
+query Users($paginationInput: PaginationInput) {
+  users(paginationInput: $paginationInput) {
+    id email fullName roles isActive
+  }
+}
+
+mutation UpdateRoles($id: ID!, $updateRolesInput: UpdateRolesInput!) {
+  updateUserRoles(id: $id, updateRolesInput: $updateRolesInput) {
+    id roles
+  }
+}
+```
+
+### Reglas de negocio (users)
+
+- `signup` → siempre rol `student`.
+- Password 8–16; email único.
+- `admin` no se quita su propio rol admin ni se auto-desactiva.
+- `logout` / `deactivateUser` invalidan JWT vía `tokenVersion`.
+- Listar usuarios: autenticados. Crear/modificar/desactivar: solo `admin`.
+- Eliminar un usuario es un borrado lógico (`deactivateUser`) para conservar su historial; `updateUser(isActive: true)` lo reactiva.
+- Cambiar la contraseña o desactivar con `updateUser` también invalida los JWT.
+
+---
+
+## Operaciones GraphQL (bookings)
+
+| Operación | Tipo | Auth |
+|---|---|---|
+| `createBooking` | Mutation | JWT + `student` |
+| `myBookings` / `booking(id)` | Query | JWT (participante; admin ve cualquiera en `booking`) |
+| `allBookings` | Query | JWT + `admin` |
+| `updateBooking` / `deleteBooking` | Mutation | estudiante dueño o `admin` |
+| `confirmBooking` / `completeBooking` | Mutation | tutor dueño o `admin` |
+| `cancelBooking` | Mutation | participante o `admin` |
+
+Detalle, ejemplos y reglas: [`docs/bookings.md`](docs/bookings.md).
+
+---
+
+## Manejo de errores
+
+Todos los errores llegan en `errors[]` con un `extensions.code` estable. En errores de validación,
+`extensions.details` lista cada campo inválido. Nunca se devuelven stacktraces.
+
+| `code` | Cuándo |
+|---|---|
+| `BAD_REQUEST` | Validación de input o regla de negocio |
+| `UNAUTHENTICATED` | Falta el JWT o no es válido |
+| `FORBIDDEN` | Rol insuficiente o recurso ajeno |
+| `NOT_FOUND` | El recurso no existe |
+| `CONFLICT` | Duplicado o cruce de horario |
+| `INTERNAL_SERVER_ERROR` | Fallo inesperado (el detalle solo queda en los logs) |
+
+---
+
+## Dificultades y alcance no desarrollado
+
+- `TutorProfile` y `Subject` del REST no se portaron: la reserva relaciona dos `User` y guarda la materia como texto. Por eso no se valida que el tutor dicte esa materia.
+- El enunciado menciona reacciones; no hacen parte del dominio TutorLink y no se implementaron.
+- No hay migraciones de base de datos: el esquema se crea con `DB_SYNCHRONIZE=true`.
+- Validar los cruces consultando y luego insertando permite reservas duplicadas con peticiones simultáneas; se resolvió con transacciones y bloqueo de filas.
+
+---
+
+## Flujo de Git del equipo
+
+- **`dev`**: integración continua. Todas las PRs apuntan aquí.
+- **`main`**: solo al cerrar el taller.
+- Track A (cerrado en código de users/auth/seed):
+  - `feature/graphql-typeorm-setup`
+  - `feature/user-auth-infrastructure`
+  - `feature/user-auth-operations`
+  - `feature/seed-and-user-docs`
+
+B y C: branches desde `dev` actualizado (`feature/bookings`, `feature/reviews-docs`).
+
+---
+
+## Scripts
+
+| Comando | Descripción |
+|---|---|
+| `pnpm run start:dev` | API en watch |
+| `pnpm run build` | Compilar a `dist/` |
+| `pnpm run start:prod` | Correr build |
+| `pnpm run lint` | oxlint |
+| `pnpm run test` | Unit tests (Vitest) |
+| `pnpm run test:e2e` | E2E |
+
+Los E2E necesitan PostgreSQL y las variables de entorno **exportadas en la terminal** (por ejemplo `set -a; source .env; set +a`).
+Ejecutan `runSeed`, que **borra los datos** de la base configurada: no apuntarlos a producción.
+
+---
+
+## Estructura relevante
+
+```text
+src/
+├── main.ts
+├── app.module.ts          # Config + GraphQL + TypeORM + User + Seed
+├── app.resolver.ts        # health
+├── schema.gql
+├── common/dto/pagination.input.ts
+├── user/                  # auth, roles, CRUD GraphQL
+├── booking/               # módulo principal
+└── seed/                  # runSeed (admin + demos)
+docs/
+├── alcance-taller.md
+├── auth-y-roles.md
+└── bookings.md
+```
+
+Para Booking/Review: importar `UserModule` y reutilizar `@Auth()` / `@GetUser()` / `UserService`.
