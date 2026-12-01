@@ -12,7 +12,7 @@ Documento de referencia frente al enunciado `2026B-CI3-TallerGraphQL.pdf` y al d
 | Módulo 1 (entidad principal + CRUD + ownership) | `Booking` (integrante B), reglas de TutorLink. |
 | Relación con módulo 2 | `Review` ligado a bookings (integrante C). |
 | Queries, mutations, fragments, errores | Code-first Nest/Apollo; fragments y evidencias en track C + docs. |
-| README, evidencias, deploy en nube | README vivo desde PR1; deploy al cierre. |
+| README, evidencias, deploy en nube | README + `docs/auth-y-roles.md`; seed listo para demos; deploy al cierre. |
 
 ## Reglas de negocio TutorLink a preservar
 
