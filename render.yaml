@@ -1,0 +1,40 @@
+# Blueprint de Render: New → Blueprint → seleccionar este repositorio
+databases:
+  - name: tutorlink-graphql-db
+    plan: free
+    databaseName: tutorlink_graphql
+
+services:
+  - type: web
+    name: tutorlink-graphql
+    runtime: docker
+    plan: free
+    envVars:
+      - key: PORT
+        value: 9000
+      - key: DB_HOST
+        fromDatabase: { name: tutorlink-graphql-db, property: host }
+      - key: DB_PORT
+        fromDatabase: { name: tutorlink-graphql-db, property: port }
+      - key: DB_NAME
+        fromDatabase: { name: tutorlink-graphql-db, property: database }
+      - key: DB_USERNAME
+        fromDatabase: { name: tutorlink-graphql-db, property: user }
+      - key: DB_PASSWORD
+        fromDatabase: { name: tutorlink-graphql-db, property: password }
+      # El repo no tiene migraciones: TypeORM crea las tablas al arrancar
+      - key: DB_SYNCHRONIZE
+        value: 'true'
+      - key: JWT_SECRET
+        generateValue: true
+      - key: JWT_EXPIRES_IN
+        value: 1h
+      # Secretos que se escriben en el panel de Render
+      - key: SEED_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: ADMIN_FULL_NAME
+        sync: false
