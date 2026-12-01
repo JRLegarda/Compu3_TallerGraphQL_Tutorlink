@@ -11,11 +11,50 @@ type AuthResponse {
   token: String!
 }
 
+type Booking {
+  createdAt: DateTime!
+  endAt: DateTime!
+  id: ID!
+  startAt: DateTime!
+  status: BookingStatus!
+  student: User!
+  subjectName: String!
+  tutor: User!
+}
+
+"""Estado de una reserva de tutoría"""
+enum BookingStatus {
+  CANCELLED
+  COMPLETED
+  CONFIRMED
+  PENDING
+}
+
+input CreateBookingInput {
+  endAt: DateTime!
+  startAt: DateTime!
+  subjectName: String!
+
+  """Id de un usuario activo con rol tutor"""
+  tutorId: ID!
+}
+
 input CreateUserInput {
   email: String!
   fullName: String!
   password: String!
   roles: [UserRole!]
+}
+
+"""
+A date-time string at UTC, such as 2019-12-03T09:54:33Z, compliant with the date-time format.
+"""
+scalar DateTime
+
+input FilterBookingsInput {
+  limit: Int
+  skip: Int
+  status: BookingStatus
 }
 
 input Login {
@@ -28,8 +67,13 @@ type MessageResponse {
 }
 
 type Mutation {
+  cancelBooking(id: ID!): Booking!
+  completeBooking(id: ID!): Booking!
+  confirmBooking(id: ID!): Booking!
+  createBooking(createBookingInput: CreateBookingInput!): Booking!
   createUser(createUserInput: CreateUserInput!): User!
   deactivateUser(id: ID!): MessageResponse!
+  deleteBooking(id: ID!): MessageResponse!
   login(loginInput: Login!): AuthResponse!
   logout: MessageResponse!
 
@@ -38,6 +82,7 @@ type Mutation {
   """
   runSeed(key: String!): SeedResponse!
   signup(signupInput: Register!): AuthResponse!
+  updateBooking(id: ID!, updateBookingInput: UpdateBookingInput!): Booking!
   updateUser(id: ID!, updateUserInput: UpdateUserInput!): User!
   updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
 }
@@ -48,9 +93,16 @@ input PaginationInput {
 }
 
 type Query {
+  """Todas las reservas (solo admin)"""
+  allBookings(filter: FilterBookingsInput): [Booking!]!
+  booking(id: ID!): Booking!
+
   """Liveness check for the GraphQL API"""
   health: String!
   me: User!
+
+  """Reservas donde participo como estudiante o tutor"""
+  myBookings(filter: FilterBookingsInput): [Booking!]!
   user(id: ID!): User!
   users(paginationInput: PaginationInput): [User!]!
 }
@@ -66,6 +118,13 @@ type SeedResponse {
   message: String!
   students: Int!
   tutors: Int!
+}
+
+input UpdateBookingInput {
+  endAt: DateTime
+  startAt: DateTime
+  subjectName: String
+  tutorId: ID
 }
 
 input UpdateRolesInput {

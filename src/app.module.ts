@@ -5,6 +5,7 @@ import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'node:path';
 import { AppResolver } from './app.resolver.js';
+import { BookingModule } from './booking/booking.module.js';
 import { formatGraphQLError } from './common/graphql/format-error.js';
 import { SeedModule } from './seed/seed.module.js';
 import { UserModule } from './user/user.module.js';
@@ -32,6 +33,7 @@ import { UserModule } from './user/user.module.js';
       synchronize: process.env.DB_SYNCHRONIZE === 'true',
     }),
     UserModule,
+    BookingModule,
     SeedModule,
   ],
   providers: [AppResolver],
