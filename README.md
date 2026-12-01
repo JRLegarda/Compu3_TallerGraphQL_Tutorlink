@@ -11,6 +11,8 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 
 ---
 
+Detalle del mapeo enunciado ↔ dominio TutorLink: [`docs/alcance-taller.md`](docs/alcance-taller.md).
+
 ## Objetivo del taller
 
 Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:

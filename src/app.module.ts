@@ -4,8 +4,6 @@ import { GraphQLModule } from '@nestjs/graphql';
 import { TypeOrmModule } from '@nestjs/typeorm';
 import { ApolloDriver, ApolloDriverConfig } from '@nestjs/apollo';
 import { join } from 'node:path';
-import { AppController } from './app.controller.js';
-import { AppService } from './app.service.js';
 import { AppResolver } from './app.resolver.js';
 
 @Module({
@@ -29,7 +27,6 @@ import { AppResolver } from './app.resolver.js';
       synchronize: process.env.DB_SYNCHRONIZE === 'true',
     }),
   ],
-  controllers: [AppController],
-  providers: [AppService, AppResolver],
+  providers: [AppResolver],
 })
 export class AppModule {}
