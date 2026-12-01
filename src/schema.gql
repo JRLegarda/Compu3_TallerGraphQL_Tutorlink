@@ -2,7 +2,68 @@
 # THIS FILE WAS AUTOMATICALLY GENERATED (DO NOT MODIFY)
 # ------------------------------------------------------
 
+type AuthResponse {
+  id: String!
+  email: String!
+  fullName: String!
+  isActive: Boolean!
+  roles: [UserRole!]!
+  token: String!
+}
+
+type MessageResponse {
+  message: String!
+}
+
+"""
+Roles de TutorLink (admin ≈ superadmin; student ≈ usuario regular)
+"""
+enum UserRole {
+  STUDENT
+  TUTOR
+  ADMIN
+}
+
+type User {
+  id: ID!
+  email: String!
+  fullName: String!
+  isActive: Boolean!
+  roles: [UserRole!]!
+}
+
 type Query {
   """Liveness check for the GraphQL API"""
   health: String!
+  me: User!
+  users(paginationInput: PaginationInput): [User!]!
+  user(id: ID!): User!
+}
+
+input PaginationInput {
+  limit: Int
+  skip: Int
+}
+
+type Mutation {
+  signup(signupInput: Register!): AuthResponse!
+  login(loginInput: Login!): AuthResponse!
+  logout: MessageResponse!
+  updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
+  deactivateUser(id: ID!): MessageResponse!
+}
+
+input Register {
+  email: String!
+  password: String!
+  fullName: String!
+}
+
+input Login {
+  email: String!
+  password: String!
+}
+
+input UpdateRolesInput {
+  roles: [UserRole!]!
 }

@@ -7,8 +7,8 @@ Documento de referencia frente al enunciado `2026B-CI3-TallerGraphQL.pdf` y al d
 | Requisito | Cómo se cubre |
 |---|---|
 | Traducir API REST existente a GraphQL | Base: TutorLink Nest REST. Este repo es la versión GraphQL. |
-| Gestión de usuarios + roles (superadmin / regular) | Roles `admin` / `student` (equivalentes). Próximo track A. |
-| Auth JWT + protección de operaciones | Passport JWT + `GraphQlAuthGuard` (próximo). Context GraphQL ya expone `req`. |
+| Gestión de usuarios + roles (superadmin / regular) | Roles `admin` / `student` (equivalentes). Ops GraphQL en `UserResolver`. |
+| Auth JWT + protección de operaciones | Passport JWT + `GraphQlAuthGuard` + `@Auth()`. Context GraphQL expone `req`. |
 | Módulo 1 (entidad principal + CRUD + ownership) | `Booking` (integrante B), reglas de TutorLink. |
 | Relación con módulo 2 | `Review` ligado a bookings (integrante C). |
 | Queries, mutations, fragments, errores | Code-first Nest/Apollo; fragments y evidencias en track C + docs. |

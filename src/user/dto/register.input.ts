@@ -1,11 +1,18 @@
 import { Field, InputType } from '@nestjs/graphql';
-import { IsEmail, IsString, MaxLength, MinLength } from 'class-validator';
+import {
+  IsEmail,
+  IsNotEmpty,
+  IsString,
+  MaxLength,
+  MinLength,
+} from 'class-validator';
 
 @InputType()
 export class Register {
   @Field(() => String)
   @IsString()
   @IsEmail()
+  @IsNotEmpty()
   email: string;
 
   @Field(() => String)
@@ -16,6 +23,8 @@ export class Register {
 
   @Field(() => String)
   @IsString()
-  @MinLength(1)
+  @IsNotEmpty()
+  @MinLength(2)
+  @MaxLength(80)
   fullName: string;
 }

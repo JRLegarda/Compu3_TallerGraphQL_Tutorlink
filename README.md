@@ -56,8 +56,9 @@ Patrón de clase: resolvers (no controllers REST), `@InputType` / `@ObjectType`,
 ### En progreso / siguiente (track User + Auth)
 
 - [x] Entidad `User`, roles, JWT strategy, `GraphQlAuthGuard` y decorators `@Auth` / `@GetUser`.
-- [x] `UserModule` cableado (Passport + JwtModule + TypeORM); sin mutations aún.
-- [ ] Mutations `signup` / `login` y operaciones admin de usuarios.
+- [x] `UserModule` cableado (Passport + JwtModule + TypeORM).
+- [x] Mutations `signup` / `login`, `logout`, queries `me` / `users` / `user`.
+- [x] Mutations admin `updateUserRoles` / `deactivateUser` (rol `admin` ≈ superadmin).
 - [ ] Seed de usuarios demo.
 - [ ] Módulos Booking y Review (otros integrantes).
 - [ ] Fragments, colección de pruebas, deploy y docs finales.
@@ -128,7 +129,31 @@ pnpm run start:dev
 
 ---
 
-## Operaciones GraphQL disponibles ahora
+## Operaciones GraphQL (users + auth)
+
+El schema generado vive en [`src/schema.gql`](src/schema.gql) (no editar a mano; lo regenera Nest al arrancar).
+
+| Operación | Tipo | Auth |
+|---|---|---|
+| `health` | Query | Pública |
+| `signup` | Mutation | Pública |
+| `login` | Mutation | Pública |
+| `me` | Query | JWT |
+| `logout` | Mutation | JWT (invalida token vía `tokenVersion`) |
+| `users` | Query | JWT (cualquier usuario autenticado) |
+| `user(id)` | Query | JWT |
+| `updateUserRoles` | Mutation | JWT + rol `admin` |
+| `deactivateUser` | Mutation | JWT + rol `admin` |
+
+### Auth header
+
+Después de `signup` o `login`, copia el `token` y envíalo en HTTP Headers del playground:
+
+```http
+Authorization: Bearer <token>
+```
+
+### Ejemplos
 
 ```graphql
 query Health {
@@ -136,9 +161,76 @@ query Health {
 }
 ```
 
-Respuesta esperada: `{ "data": { "health": "ok" } }`.
+```graphql
+mutation Signup($signupInput: Register!) {
+  signup(signupInput: $signupInput) {
+    id
+    email
+    fullName
+    roles
+    token
+  }
+}
+```
 
-El schema generado vive en [`src/schema.gql`](src/schema.gql) (no editar a mano; lo regenera Nest al arrancar).
+```json
+{
+  "signupInput": {
+    "email": "ana@example.com",
+    "password": "Secreta123",
+    "fullName": "Ana Pérez"
+  }
+}
+```
+
+```graphql
+mutation Login($loginInput: Login!) {
+  login(loginInput: $loginInput) {
+    token
+    roles
+  }
+}
+```
+
+```graphql
+query Me {
+  me {
+    id
+    email
+    fullName
+    roles
+  }
+}
+```
+
+```graphql
+query Users($paginationInput: PaginationInput) {
+  users(paginationInput: $paginationInput) {
+    id
+    email
+    fullName
+    roles
+    isActive
+  }
+}
+```
+
+```graphql
+mutation UpdateRoles($id: ID!, $updateRolesInput: UpdateRolesInput!) {
+  updateUserRoles(id: $id, updateRolesInput: $updateRolesInput) {
+    id
+    roles
+  }
+}
+```
+
+### Reglas de negocio (users)
+
+- Todo usuario nuevo nace como `student`.
+- Password 8–16 caracteres; email único (conflicto → error GraphQL).
+- `admin` no puede quitarse su propio rol admin ni desactivarse a sí mismo.
+- `logout` / `deactivateUser` incrementan `tokenVersion` y invalidan JWTs previos.
+- Listar usuarios: autenticados. Modificar/desactivar: solo `admin`.
 
 ---
 
@@ -184,4 +276,4 @@ src/
     └── decorators/         # Auth, RoleProtected, GetUser
 ```
 
-Próximo: `UserService` + `UserResolver` (`signup` / `login` / CRUD admin).
+Próximo track A: seed de admin/usuarios demo. B/C pueden consumir `@Auth()` y `UserService`.

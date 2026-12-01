@@ -10,6 +10,7 @@ import {
 import { JwtService } from '@nestjs/jwt';
 import { InjectRepository } from '@nestjs/typeorm';
 import bcrypt from 'bcrypt';
+import { isUUID } from 'class-validator';
 import { Repository } from 'typeorm';
 import { PaginationInput } from '../common/dto/pagination.input.js';
 import { Login } from './dto/login.input.js';
@@ -30,11 +31,12 @@ export class UserService {
   ) {}
 
   async create(registerDto: Register) {
-    const { password, ...userDetails } = registerDto;
+    const { password, fullName, email } = registerDto;
 
     try {
       const user = this.userRepository.create({
-        ...userDetails,
+        email: email.toLowerCase().trim(),
+        fullName: fullName.trim(),
         password: this.encryptPassword(password),
         roles: [UserRole.STUDENT],
         tokenVersion: 0,
@@ -90,6 +92,7 @@ export class UserService {
   }
 
   async findOne(id: string) {
+    this.assertUuid(id);
     const user = await this.userRepository.findOneBy({ id });
     if (!user) throw new NotFoundException(`User with id ${id} not found`);
     return user;
@@ -135,8 +138,18 @@ export class UserService {
     return this.jwtService.sign(payload);
   }
 
+  private assertUuid(id: string) {
+    if (!isUUID(id)) {
+      throw new BadRequestException('id must be a valid UUID');
+    }
+  }
+
   private handleException(error: any): never {
-    if (error.code === '23505') throw new ConflictException(error.detail);
+    if (error.code === '23505') {
+      throw new ConflictException(
+        error.detail ?? 'A user with this email already exists',
+      );
+    }
     this.logger.error(error);
     throw new InternalServerErrorException(
       'Unexpected error, check server logs',
