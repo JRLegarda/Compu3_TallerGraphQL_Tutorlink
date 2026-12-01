@@ -7,6 +7,8 @@ import { User } from './entities/user.entity.js';
 import { GraphQlAuthGuard } from './guards/graph-auth.guard.js';
 import { UserRoleGuard } from './guards/user-role.guard.js';
 import { JwtStrategy } from './strategies/jwt.strategy.js';
+import { UserResolver } from './user.resolver.js';
+import { UserService } from './user.service.js';
 
 @Module({
   imports: [
@@ -30,7 +32,13 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
       },
     }),
   ],
-  providers: [JwtStrategy, UserRoleGuard, GraphQlAuthGuard],
+  providers: [
+    UserResolver,
+    UserService,
+    JwtStrategy,
+    UserRoleGuard,
+    GraphQlAuthGuard,
+  ],
   exports: [
     TypeOrmModule,
     PassportModule,
@@ -38,6 +46,8 @@ import { JwtStrategy } from './strategies/jwt.strategy.js';
     JwtStrategy,
     UserRoleGuard,
     GraphQlAuthGuard,
+    UserService,
   ],
 })
 export class UserModule {}
+
