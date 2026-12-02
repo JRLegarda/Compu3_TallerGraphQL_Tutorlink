@@ -9,11 +9,12 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 | **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
 | **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
-**Docs:**
+**Docs del track A**
 
 - [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
 - [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
 - [`docs/despliegue.md`](docs/despliegue.md) — Docker y Render
+- [`docs/reviews.md`](docs/reviews.md) — módulo relacionado, fragments, evidencias y casos de error
 - [`docs/bookings.md`](docs/bookings.md) — módulo principal: estados, reglas y tipos de entrada
 
 ---
@@ -43,6 +44,44 @@ Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 | pnpm | Gestor de paquetes |
 
 Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `@Auth(...roles)`.
+
+---
+
+## Estado actual del proyecto
+
+### Hecho (track A — base users/auth)
+
+- [x] Scaffold Nest + dependencias GraphQL / TypeORM / JWT / Passport / bcrypt.
+- [x] `ConfigModule`, `GraphQLModule` (Apollo), `TypeOrmModule`, bootstrap puerto `9000`.
+- [x] Entidad `User`, roles, JWT (`tokenVersion`), guards y decorators GraphQL.
+- [x] Ops: `signup`, `login`, `logout`, `me`, `users`, `user`, `updateUserRoles`, `deactivateUser`.
+- [x] Seed GraphQL `runSeed` (admin + estudiantes + tutores demo).
+- [x] Documentación de alcance, auth/roles y este README.
+
+### Hecho (track B — bookings)
+
+- [x] Módulo `Booking`: CRUD, flujo de estados, ownership y control de cruces de horario.
+- [x] `createUser` / `updateUser` para el admin.
+- [x] Errores GraphQL uniformes y sin stacktraces.
+- [x] Pruebas e2e (`test/booking.e2e-spec.ts`).
+
+### Hecho (track C — reviews y evidencias)
+
+- [x] Módulo `Review` relacionado 1:1 con `Booking`, con CRUD y field resolvers en ambos sentidos.
+- [x] Fragments en `graphql/demo.graphql` y colección Postman con casos de éxito y error.
+- [x] Pruebas e2e (`test/review.e2e-spec.ts`).
+
+### Pendiente (equipo)
+
+- [ ] Deploy en nube + README/sustentación final (track A al cierre).
+
+### Dominio TutorLink (REST → GraphQL)
+
+| REST (Nest) | GraphQL (este repo) | Responsable |
+|---|---|---|
+| Users + JWT + roles | `User` + `Seed` | Integrante A |
+| Bookings | Módulo principal | Integrante B |
+| Reviews | Módulo relacionado | Integrante C |
 
 ---
 
@@ -205,6 +244,26 @@ Detalle, ejemplos y reglas: [`docs/bookings.md`](docs/bookings.md).
 
 ---
 
+## Operaciones GraphQL (reviews)
+
+| Operación | Tipo | Auth |
+|---|---|---|
+| `createReview` | Mutation | JWT + `student` dueño, reserva `COMPLETED` |
+| `review(id)` / `tutorReviews` / `myReviews` | Query | JWT |
+| `reviewByBooking` | Query | participante o `admin` |
+| `allReviews` | Query | JWT + `admin` |
+| `updateReview` / `deleteReview` | Mutation | autor o `admin` |
+
+Además, `Booking.review` y `Review.booking` conectan ambos módulos.
+
+### Evidencias para revisar las funcionalidades
+
+- Colección Postman: [`postman/TutorLink-GraphQL.postman_collection.json`](postman/TutorLink-GraphQL.postman_collection.json)
+- Fragments y operaciones: [`graphql/demo.graphql`](graphql/demo.graphql)
+- Guía paso a paso y casos de error: [`docs/reviews.md`](docs/reviews.md)
+
+---
+
 ## Manejo de errores
 
 Todos los errores llegan en `errors[]` con un `extensions.code` estable. En errores de validación,
@@ -271,11 +330,16 @@ src/
 ├── common/dto/pagination.input.ts
 ├── user/                  # auth, roles, CRUD GraphQL
 ├── booking/               # módulo principal
+├── review/                # módulo relacionado
 └── seed/                  # runSeed (admin + demos)
 docs/
 ├── alcance-taller.md
 ├── auth-y-roles.md
-└── bookings.md
+├── bookings.md
+├── despliegue.md
+└── reviews.md
+graphql/demo.graphql       # fragments y operaciones de demo
+postman/                   # colección de evidencias
 ```
 
 Para Booking/Review: importar `UserModule` y reutilizar `@Auth()` / `@GetUser()` / `UserService`.
