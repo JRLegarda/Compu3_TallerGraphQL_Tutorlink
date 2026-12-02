@@ -1,0 +1,1326 @@
+{
+  "info": {
+    "name": "TutorLink GraphQL",
+    "description": "Demo de bookings y reviews con fragments. Ejecutar en orden. La carpeta 1 borra los datos.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "baseUrl",
+      "value": "http://localhost:9000/graphql"
+    },
+    {
+      "key": "seedKey",
+      "value": "mi-clave-seed"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@tutorlink.com"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Secreta123"
+    },
+    {
+      "key": "adminToken",
+      "value": ""
+    },
+    {
+      "key": "anaToken",
+      "value": ""
+    },
+    {
+      "key": "luisToken",
+      "value": ""
+    },
+    {
+      "key": "tutor1Token",
+      "value": ""
+    },
+    {
+      "key": "adminId",
+      "value": ""
+    },
+    {
+      "key": "anaId",
+      "value": ""
+    },
+    {
+      "key": "luisId",
+      "value": ""
+    },
+    {
+      "key": "tutor1Id",
+      "value": ""
+    },
+    {
+      "key": "bookingId",
+      "value": ""
+    },
+    {
+      "key": "reviewId",
+      "value": ""
+    },
+    {
+      "key": "startAt",
+      "value": ""
+    },
+    {
+      "key": "endAt",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "1. Preparación (BORRA los datos)",
+      "item": [
+        {
+          "name": "Run seed",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation RunSeed($key: String!) {\n  runSeed(key: $key) {\n    message\n    admin\n    students\n    tutors\n  }\n}",
+                "variables": "{\"key\": \"{{seedKey}}\"}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('adminToken', body.data.login.token);",
+                  "pm.collectionVariables.set('adminId', body.data.login.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Login($loginInput: Login!) {\n  login(loginInput: $loginInput) {\n    id\n    token\n    roles\n  }\n}",
+                "variables": "{\"loginInput\": {\"email\": \"{{adminEmail}}\", \"password\": \"{{adminPassword}}\"}}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login ana",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('anaToken', body.data.login.token);",
+                  "pm.collectionVariables.set('anaId', body.data.login.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Login($loginInput: Login!) {\n  login(loginInput: $loginInput) {\n    id\n    token\n    roles\n  }\n}",
+                "variables": "{\"loginInput\": {\"email\": \"ana@example.com\", \"password\": \"Secreta123\"}}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login luis",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('luisToken', body.data.login.token);",
+                  "pm.collectionVariables.set('luisId', body.data.login.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Login($loginInput: Login!) {\n  login(loginInput: $loginInput) {\n    id\n    token\n    roles\n  }\n}",
+                "variables": "{\"loginInput\": {\"email\": \"luis@example.com\", \"password\": \"Secreta123\"}}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Login tutor1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('tutor1Token', body.data.login.token);",
+                  "pm.collectionVariables.set('tutor1Id', body.data.login.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation Login($loginInput: Login!) {\n  login(loginInput: $loginInput) {\n    id\n    token\n    roles\n  }\n}",
+                "variables": "{\"loginInput\": {\"email\": \"tutor1@example.com\", \"password\": \"Secreta123\"}}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "Listar usuarios",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nquery ListUsers {\n  users(paginationInput: { limit: 20 }) {\n    ...UserFields\n  }\n}",
+                "variables": ""
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Happy path booking",
+      "item": [
+        {
+          "name": "Ana crea reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('bookingId', body.data.createBooking.id);"
+                ]
+              }
+            },
+            {
+              "listen": "prerequest",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const start = new Date(Date.now() + 3 * 86400000);",
+                  "pm.collectionVariables.set('startAt', start.toISOString());",
+                  "pm.collectionVariables.set('endAt', new Date(start.getTime() + 3600000).toISOString());"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nmutation CreateBooking($createBookingInput: CreateBookingInput!) {\n  createBooking(createBookingInput: $createBookingInput) {\n    ...BookingFields\n  }\n}",
+                "variables": "{\"createBookingInput\": {\"tutorId\": \"{{tutor1Id}}\", \"subjectName\": \"Cálculo I\", \"startAt\": \"{{startAt}}\", \"endAt\": \"{{endAt}}\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR cruce de horario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error CONFLICT', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('CONFLICT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nmutation CreateBooking($createBookingInput: CreateBookingInput!) {\n  createBooking(createBookingInput: $createBookingInput) {\n    ...BookingFields\n  }\n}",
+                "variables": "{\"createBookingInput\": {\"tutorId\": \"{{tutor1Id}}\", \"subjectName\": \"Cálculo I\", \"startAt\": \"{{startAt}}\", \"endAt\": \"{{endAt}}\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{luisToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR reseña antes de COMPLETED",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error BAD_REQUEST', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('BAD_REQUEST'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tutor confirma",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nmutation ConfirmBooking($id: ID!) {\n  confirmBooking(id: $id) {\n    ...BookingFields\n  }\n}",
+                "variables": "{\"id\": \"{{bookingId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutor1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Tutor completa",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nmutation CompleteBooking($id: ID!) {\n  completeBooking(id: $id) {\n    ...BookingFields\n  }\n}",
+                "variables": "{\"id\": \"{{bookingId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutor1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis reservas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nquery MyBookings($filter: FilterBookingsInput) {\n  myBookings(filter: $filter) {\n    ...BookingFields\n    review {\n      ...ReviewFields\n    }\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Errores de acceso",
+      "item": [
+        {
+          "name": "ERROR sin token",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error UNAUTHENTICATED', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('UNAUTHENTICATED'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "noauth"
+            }
+          }
+        },
+        {
+          "name": "ERROR rol incorrecto (tutor)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error FORBIDDEN', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutor1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR reserva ajena (Luis)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error FORBIDDEN', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{luisToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR rating fuera de rango",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error BAD_REQUEST', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('BAD_REQUEST'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 9, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Reviews",
+      "item": [
+        {
+          "name": "Ana crea reseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.collectionVariables.set('reviewId', body.data.createReview.id);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR reseña duplicada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error CONFLICT', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('CONFLICT'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nmutation CreateReview($createReviewInput: CreateReviewInput!) {\n  createReview(createReviewInput: $createReviewInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"createReviewInput\": {\"bookingId\": \"{{bookingId}}\", \"rating\": 5, \"comment\": \"Explica muy claro y es puntual\"}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Ver reseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery GetReview($id: ID!) {\n  review(id: $id) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reseña vista por un ajeno (booking null)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.test('reserva oculta', () => pm.expect(body.data.review.booking).to.be.null);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery GetReview($id: ID!) {\n  review(id: $id) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{luisToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Mis reseñas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery MyReviews($paginationInput: PaginationInput) {\n  myReviews(paginationInput: $paginationInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutor1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reseña por reserva",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nquery ReviewByBooking($bookingId: ID!) {\n  reviewByBooking(bookingId: $bookingId) {\n    ...ReviewFields\n  }\n}",
+                "variables": "{\"bookingId\": \"{{bookingId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reserva con su reseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nquery BookingWithReview($id: ID!) {\n  booking(id: $id) {\n    ...BookingFields\n    review {\n      ...ReviewFields\n    }\n  }\n}",
+                "variables": "{\"id\": \"{{bookingId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{tutor1Token}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Reputación del tutor",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);",
+                  "pm.test('promedio', () => pm.expect(body.data.tutorReviews.average).to.eql(5));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nquery TutorReviews($tutorId: ID!, $paginationInput: PaginationInput) {\n  tutorReviews(tutorId: $tutorId, paginationInput: $paginationInput) {\n    average\n    count\n    reviews {\n      ...ReviewFields\n      student {\n        ...UserFields\n      }\n    }\n  }\n}",
+                "variables": "{\"tutorId\": \"{{tutor1Id}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{luisToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin: todas las reseñas",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery AllReviews($paginationInput: PaginationInput) {\n  allReviews(paginationInput: $paginationInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR AllReviews sin ser admin",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error FORBIDDEN', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery AllReviews($paginationInput: PaginationInput) {\n  allReviews(paginationInput: $paginationInput) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR editar reseña ajena",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error FORBIDDEN', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('FORBIDDEN'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nmutation UpdateReview($id: ID!, $updateReviewInput: UpdateReviewInput!) {\n  updateReview(id: $id, updateReviewInput: $updateReviewInput) {\n    ...ReviewFields\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\", \"updateReviewInput\": {\"rating\": 1}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{luisToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Autor edita reseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nmutation UpdateReview($id: ID!, $updateReviewInput: UpdateReviewInput!) {\n  updateReview(id: $id, updateReviewInput: $updateReviewInput) {\n    ...ReviewFields\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\", \"updateReviewInput\": {\"rating\": 4}}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "Admin elimina reseña",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const body = pm.response.json();",
+                  "pm.test('sin errores', () => pm.expect(body.errors).to.be.undefined);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "mutation DeleteReview($id: ID!) {\n  deleteReview(id: $id) {\n    message\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{adminToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        },
+        {
+          "name": "ERROR reseña eliminada",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test('error NOT_FOUND', () => pm.expect(pm.response.json().errors?.[0].extensions.code).to.eql('NOT_FOUND'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": "{{baseUrl}}",
+            "body": {
+              "mode": "graphql",
+              "graphql": {
+                "query": "fragment ReviewDetailFields on Review {\n  ...ReviewFields\n  student {\n    ...UserFields\n  }\n  # null si quien consulta no participa en la reserva\n  booking {\n    ...BookingFields\n  }\n}\n\nfragment ReviewFields on Review {\n  id\n  rating\n  comment\n  createdAt\n  updatedAt\n}\n\nfragment UserFields on User {\n  id\n  fullName\n  email\n  roles\n}\n\nfragment BookingFields on Booking {\n  id\n  subjectName\n  startAt\n  endAt\n  status\n  student {\n    ...UserFields\n  }\n  tutor {\n    ...UserFields\n  }\n}\n\nquery GetReview($id: ID!) {\n  review(id: $id) {\n    ...ReviewDetailFields\n  }\n}",
+                "variables": "{\"id\": \"{{reviewId}}\"}"
+              }
+            },
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                {
+                  "key": "token",
+                  "value": "{{anaToken}}",
+                  "type": "string"
+                }
+              ]
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

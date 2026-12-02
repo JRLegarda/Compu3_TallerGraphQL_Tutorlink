@@ -78,6 +78,7 @@ export class SeedService {
 
   /** Borra en orden de llaves foráneas: primero lo que depende de user. */
   private async deleteAll() {
+    await this.dataSource.query('DELETE FROM "review"');
     await this.dataSource.query('DELETE FROM "booking"');
     await this.dataSource.query('DELETE FROM "user"');
   }
