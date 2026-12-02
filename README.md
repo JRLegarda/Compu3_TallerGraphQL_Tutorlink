@@ -9,10 +9,11 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 | **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
 | **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
-**Docs del track A**
+**Docs:**
 
 - [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
 - [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
+- [`docs/despliegue.md`](docs/despliegue.md) — Docker y Render
 - [`docs/bookings.md`](docs/bookings.md) — módulo principal: estados, reglas y tipos de entrada
 
 ---
@@ -42,39 +43,6 @@ Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 | pnpm | Gestor de paquetes |
 
 Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `@Auth(...roles)`.
-
----
-
-## Estado actual del proyecto
-
-### Hecho (track A — base users/auth)
-
-- [x] Scaffold Nest + dependencias GraphQL / TypeORM / JWT / Passport / bcrypt.
-- [x] `ConfigModule`, `GraphQLModule` (Apollo), `TypeOrmModule`, bootstrap puerto `9000`.
-- [x] Entidad `User`, roles, JWT (`tokenVersion`), guards y decorators GraphQL.
-- [x] Ops: `signup`, `login`, `logout`, `me`, `users`, `user`, `updateUserRoles`, `deactivateUser`.
-- [x] Seed GraphQL `runSeed` (admin + estudiantes + tutores demo).
-- [x] Documentación de alcance, auth/roles y este README.
-
-### Hecho (track B — bookings)
-
-- [x] Módulo `Booking`: CRUD, flujo de estados, ownership y control de cruces de horario.
-- [x] `createUser` / `updateUser` para el admin.
-- [x] Errores GraphQL uniformes y sin stacktraces.
-- [x] Pruebas e2e (`test/booking.e2e-spec.ts`).
-
-### Pendiente (equipo)
-
-- [ ] Módulo Review + fragments / evidencias (integrante C).
-- [ ] Deploy en nube + README/sustentación final (track A al cierre).
-
-### Dominio TutorLink (REST → GraphQL)
-
-| REST (Nest) | GraphQL (este repo) | Responsable |
-|---|---|---|
-| Users + JWT + roles | `User` + `Seed` | Integrante A |
-| Bookings | Módulo principal | Integrante B |
-| Reviews | Módulo relacionado | Integrante C |
 
 ---
 
@@ -162,6 +130,7 @@ Authorization: Bearer <token>
 | `JWT_SECRET` | Secreto para firmar JWT |
 | `JWT_EXPIRES_IN` | Expiración (default `1h`) |
 | `SEED_KEY` | Clave de la mutation `runSeed` |
+| `DB_SSL` | `true` si PostgreSQL exige TLS |
 | `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME` | Admin creado por el seed |
 
 ---
@@ -249,6 +218,15 @@ Todos los errores llegan en `errors[]` con un `extensions.code` estable. En erro
 | `NOT_FOUND` | El recurso no existe |
 | `CONFLICT` | Duplicado o cruce de horario |
 | `INTERNAL_SERVER_ERROR` | Fallo inesperado (el detalle solo queda en los logs) |
+
+---
+
+## Dificultades y alcance no desarrollado
+
+- `TutorProfile` y `Subject` del REST no se portaron: la reserva relaciona dos `User` y guarda la materia como texto. Por eso no se valida que el tutor dicte esa materia.
+- El enunciado menciona reacciones; no hacen parte del dominio TutorLink y no se implementaron.
+- No hay migraciones de base de datos: el esquema se crea con `DB_SYNCHRONIZE=true`.
+- Validar los cruces consultando y luego insertando permite reservas duplicadas con peticiones simultáneas; se resolvió con transacciones y bloqueo de filas.
 
 ---
 
