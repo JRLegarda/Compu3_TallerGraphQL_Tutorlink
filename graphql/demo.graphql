@@ -1,0 +1,167 @@
+# TutorLink GraphQL — demo con fragments
+#
+# Pegar el archivo COMPLETO en GraphiQL (http://localhost:9000/graphql) y
+# elegir la operación en el menú del botón ▶. Orden sugerido, variables y
+# casos de error: docs/reviews.md
+
+# ───────────────────────────── Fragments ─────────────────────────────
+
+fragment UserFields on User {
+  id
+  fullName
+  email
+  roles
+}
+
+fragment BookingFields on Booking {
+  id
+  subjectName
+  startAt
+  endAt
+  status
+  student {
+    ...UserFields
+  }
+  tutor {
+    ...UserFields
+  }
+}
+
+fragment ReviewFields on Review {
+  id
+  rating
+  comment
+  createdAt
+  updatedAt
+}
+
+fragment ReviewDetailFields on Review {
+  ...ReviewFields
+  student {
+    ...UserFields
+  }
+  # null si quien consulta no participa en la reserva
+  booking {
+    ...BookingFields
+  }
+}
+
+# ────────────────────────── Preparación ──────────────────────────────
+
+mutation RunSeed($key: String!) {
+  runSeed(key: $key) {
+    message
+    admin
+    students
+    tutors
+  }
+}
+
+mutation Login($loginInput: Login!) {
+  login(loginInput: $loginInput) {
+    id
+    token
+    roles
+  }
+}
+
+query ListUsers {
+  users(paginationInput: { limit: 20 }) {
+    ...UserFields
+  }
+}
+
+# ───────────────────────────── Bookings ──────────────────────────────
+
+mutation CreateBooking($createBookingInput: CreateBookingInput!) {
+  createBooking(createBookingInput: $createBookingInput) {
+    ...BookingFields
+  }
+}
+
+query MyBookings($filter: FilterBookingsInput) {
+  myBookings(filter: $filter) {
+    ...BookingFields
+    review {
+      ...ReviewFields
+    }
+  }
+}
+
+mutation ConfirmBooking($id: ID!) {
+  confirmBooking(id: $id) {
+    ...BookingFields
+  }
+}
+
+mutation CompleteBooking($id: ID!) {
+  completeBooking(id: $id) {
+    ...BookingFields
+  }
+}
+
+query BookingWithReview($id: ID!) {
+  booking(id: $id) {
+    ...BookingFields
+    review {
+      ...ReviewFields
+    }
+  }
+}
+
+# ────────────────────────────── Reviews ──────────────────────────────
+
+mutation CreateReview($createReviewInput: CreateReviewInput!) {
+  createReview(createReviewInput: $createReviewInput) {
+    ...ReviewDetailFields
+  }
+}
+
+query GetReview($id: ID!) {
+  review(id: $id) {
+    ...ReviewDetailFields
+  }
+}
+
+query MyReviews($paginationInput: PaginationInput) {
+  myReviews(paginationInput: $paginationInput) {
+    ...ReviewDetailFields
+  }
+}
+
+query AllReviews($paginationInput: PaginationInput) {
+  allReviews(paginationInput: $paginationInput) {
+    ...ReviewDetailFields
+  }
+}
+
+query ReviewByBooking($bookingId: ID!) {
+  reviewByBooking(bookingId: $bookingId) {
+    ...ReviewFields
+  }
+}
+
+query TutorReviews($tutorId: ID!, $paginationInput: PaginationInput) {
+  tutorReviews(tutorId: $tutorId, paginationInput: $paginationInput) {
+    average
+    count
+    reviews {
+      ...ReviewFields
+      student {
+        ...UserFields
+      }
+    }
+  }
+}
+
+mutation UpdateReview($id: ID!, $updateReviewInput: UpdateReviewInput!) {
+  updateReview(id: $id, updateReviewInput: $updateReviewInput) {
+    ...ReviewFields
+  }
+}
+
+mutation DeleteReview($id: ID!) {
+  deleteReview(id: $id) {
+    message
+  }
+}
