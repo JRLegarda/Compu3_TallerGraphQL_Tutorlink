@@ -15,6 +15,7 @@ type Booking {
   createdAt: DateTime!
   endAt: DateTime!
   id: ID!
+  review: Review
   startAt: DateTime!
   status: BookingStatus!
   student: User!
@@ -37,6 +38,14 @@ input CreateBookingInput {
 
   """Id de un usuario activo con rol tutor"""
   tutorId: ID!
+}
+
+input CreateReviewInput {
+  bookingId: ID!
+  comment: String!
+
+  """Calificación de 1 a 5"""
+  rating: Int!
 }
 
 input CreateUserInput {
@@ -71,9 +80,11 @@ type Mutation {
   completeBooking(id: ID!): Booking!
   confirmBooking(id: ID!): Booking!
   createBooking(createBookingInput: CreateBookingInput!): Booking!
+  createReview(createReviewInput: CreateReviewInput!): Review!
   createUser(createUserInput: CreateUserInput!): User!
   deactivateUser(id: ID!): MessageResponse!
   deleteBooking(id: ID!): MessageResponse!
+  deleteReview(id: ID!): MessageResponse!
   login(loginInput: Login!): AuthResponse!
   logout: MessageResponse!
 
@@ -83,6 +94,7 @@ type Mutation {
   runSeed(key: String!): SeedResponse!
   signup(signupInput: Register!): AuthResponse!
   updateBooking(id: ID!, updateBookingInput: UpdateBookingInput!): Booking!
+  updateReview(id: ID!, updateReviewInput: UpdateReviewInput!): Review!
   updateUser(id: ID!, updateUserInput: UpdateUserInput!): User!
   updateUserRoles(id: ID!, updateRolesInput: UpdateRolesInput!): User!
 }
@@ -95,6 +107,9 @@ input PaginationInput {
 type Query {
   """Todas las reservas (solo admin)"""
   allBookings(filter: FilterBookingsInput): [Booking!]!
+
+  """Todas las reseñas (solo admin)"""
+  allReviews(paginationInput: PaginationInput): [Review!]!
   booking(id: ID!): Booking!
 
   """Liveness check for the GraphQL API"""
@@ -103,6 +118,16 @@ type Query {
 
   """Reservas donde participo como estudiante o tutor"""
   myBookings(filter: FilterBookingsInput): [Booking!]!
+
+  """Reseñas que escribí o recibí como tutor"""
+  myReviews(paginationInput: PaginationInput): [Review!]!
+  review(id: ID!): Review!
+
+  """Reseña de una reserva (participantes o admin)"""
+  reviewByBooking(bookingId: ID!): Review
+
+  """Reseñas y promedio de un tutor"""
+  tutorReviews(paginationInput: PaginationInput, tutorId: ID!): TutorReviews!
   user(id: ID!): User!
   users(paginationInput: PaginationInput): [User!]!
 }
@@ -113,6 +138,16 @@ input Register {
   password: String!
 }
 
+type Review {
+  booking: Booking
+  comment: String!
+  createdAt: DateTime!
+  id: ID!
+  rating: Int!
+  student: User!
+  updatedAt: DateTime!
+}
+
 type SeedResponse {
   admin: String!
   message: String!
@@ -120,11 +155,28 @@ type SeedResponse {
   tutors: Int!
 }
 
+"""Reputación de un tutor"""
+type TutorReviews {
+  """Promedio sobre todas sus reseñas"""
+  average: Float!
+
+  """Total de reseñas (sin paginar)"""
+  count: Int!
+
+  """Página solicitada, recientes primero"""
+  reviews: [Review!]!
+}
+
 input UpdateBookingInput {
   endAt: DateTime
   startAt: DateTime
   subjectName: String
   tutorId: ID
+}
+
+input UpdateReviewInput {
+  comment: String
+  rating: Int
 }
 
 input UpdateRolesInput {
