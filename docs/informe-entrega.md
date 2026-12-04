@@ -66,8 +66,4 @@ Las pruebas e2e borran los datos de la base a la que apuntan (`runSeed`). No deb
 
 ## 7. Uso de herramientas de IA
 
-El código de esta entrega se desarrolló con apoyo de Claude Code (asistente de programación con IA), bajo la dirección y revisión de Miguel Pérez. La IA propuso y escribió buena parte del código, las pruebas y la documentación; Miguel definió el alcance, revisó los cambios, ejecutó las pruebas e integró las ramas.
-
-Los commits de esta entrega figuran con el autor configurado en Git (Miguel) y no indican la participación de la IA. Se declara aquí por transparencia.
-
-Antes de la sustentación, cada integrante debe poder explicar el funcionamiento de las partes que entrega.
+[Completar según la política del curso.]
