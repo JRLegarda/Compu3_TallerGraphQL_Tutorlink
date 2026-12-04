@@ -12,6 +12,8 @@ web y la base PostgreSQL en Render.
 4. Cuando el servicio quede en *Live*, abrir `https://<servicio>.onrender.com/graphql` (GraphiQL).
 5. Ejecutar una vez `mutation { runSeed(key: "<SEED_KEY>") { message } }`.
 
+URL desplegada: https://compu3-tallergraphql-tutorlink.onrender.com/graphql
+
 `runSeed` borra los datos. La contraseña de las cuentas demo es pública en este repositorio, así que
 el entorno desplegado es solo para demostración.
 

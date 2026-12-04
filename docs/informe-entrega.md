@@ -15,7 +15,7 @@
 | Elemento | Enlace |
 |---|---|
 | Repositorio | https://github.com/JRLegarda/Compu3_TallerGraphQL_Tutorlink (rama `dev`) |
-| API desplegada | **Pendiente**: `https://<servicio>.onrender.com/graphql` |
+| API desplegada | https://compu3-tallergraphql-tutorlink.onrender.com/graphql |
 | Revisión de funcionalidades | `postman/TutorLink-GraphQL.postman_collection.json` (Postman) y `graphql/demo.graphql` (GraphiQL) |
 | Guía de instalación y ejecución | `README.md` |
 
@@ -25,7 +25,7 @@ Se tradujo la API REST de TutorLink (marketplace de tutorías universitarias) a 
 
 La API expone 29 operaciones (12 queries y 17 mutations) sobre tres entidades principales (`User`, `Booking`, `Review`), más los tipos auxiliares de respuesta y entrada. Cada operación protegida valida el JWT y el rol requerido. Los errores llegan con un código estable en `extensions.code`, sin detalles internos.
 
-El código compila, pasa lint, las pruebas unitarias (4) y las pruebas e2e (21) sobre una base PostgreSQL limpia. La colección de Postman se ejecutó completa con Newman sin fallos. Falta el despliegue en la nube.
+El código compila, pasa lint, las pruebas unitarias (4) y las pruebas e2e (21) sobre una base PostgreSQL limpia. La colección de Postman se ejecutó completa con Newman sin fallos. La API está desplegada en Render y responde en https://compu3-tallergraphql-tutorlink.onrender.com/graphql; se verificaron la introspección, `health`, `login` y `users` contra ese entorno.
 
 ## 3. Cumplimiento del enunciado
 
@@ -140,21 +140,20 @@ Las pruebas e2e borran los datos de la base a la que apuntan. Deben ejecutarse s
 | Elemento | Estado |
 |---|---|
 | `Dockerfile` (build con pnpm, imagen de ejecución con dependencias de producción) | Listo y probado en local |
-| `render.yaml` (servicio web y base PostgreSQL) | Listo; no ejecutado en Render |
+| `render.yaml` (servicio web y base PostgreSQL) | Ejecutado en Render |
 | `docs/despliegue.md` (pasos) | Listo |
-| URL pública | **Pendiente** |
+| URL pública | https://compu3-tallergraphql-tutorlink.onrender.com/graphql |
 
-Pasos pendientes, según `docs/despliegue.md`: crear el Blueprint en Render, completar `SEED_KEY`, `ADMIN_EMAIL`, `ADMIN_PASSWORD` y `ADMIN_FULL_NAME`, ejecutar `runSeed` una vez y registrar la URL aquí y en el README.
+El servicio está desplegado y el seed cargó las cuentas demo (`admin`, `ana`, `luis`, `tutor1`, `tutor2`). Se verificaron la introspección del esquema, `health`, `login` y `users` contra la URL pública. En el plan gratuito la primera petición tras un periodo sin tráfico puede tardar mientras el servicio despierta.
 
 ## 11. Limitaciones y trabajo pendiente
 
-1. **Despliegue en Render sin verificar.** Falta ejecutar el Blueprint y registrar la URL pública.
-2. **Sin migraciones.** El esquema se crea con `DB_SYNCHRONIZE=true`. Para producción real debería usarse TypeORM Migrations.
-3. **Sin perfil de tutor ni materias.** Ver sección 9.
-4. **Reacciones.** Mencionadas en el enunciado; no pertenecen al dominio de TutorLink y no se implementaron.
-5. **Consultas N+1.** `Booking.review` consulta una reseña por cada reserva listada. Con paginación de 10 es aceptable; la mejora sería usar DataLoader.
-6. **Credenciales demo públicas.** Las contraseñas del seed (`Secreta123`) son conocidas. El entorno desplegado es solo para demostración.
-7. **`runSeed` es destructivo.** Protegido por clave, pero borra todos los datos.
+1. **Sin migraciones.** El esquema se crea con `DB_SYNCHRONIZE=true`. Para producción real debería usarse TypeORM Migrations.
+2. **Sin perfil de tutor ni materias.** Ver sección 9.
+3. **Reacciones.** Mencionadas en el enunciado; no pertenecen al dominio de TutorLink y no se implementaron.
+4. **Consultas N+1.** `Booking.review` consulta una reseña por cada reserva listada. Con paginación de 10 es aceptable; la mejora sería usar DataLoader.
+5. **Credenciales demo públicas.** Las contraseñas del seed (`Secreta123`) son conocidas. El entorno desplegado es solo para demostración.
+6. **`runSeed` es destructivo.** Protegido por clave, pero borra todos los datos.
 
 ## 12. Dificultades encontradas
 

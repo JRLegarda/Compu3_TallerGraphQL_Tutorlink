@@ -7,7 +7,8 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 | **Curso** | Computación en Internet III |
 | **Taller** | Backend GraphQL (Node.js + TypeScript) |
 | **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
-| **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
+| **API desplegada** | [https://compu3-tallergraphql-tutorlink.onrender.com/graphql](https://compu3-tallergraphql-tutorlink.onrender.com/graphql) |
+| **Playground local** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
 **Documentación**
 
@@ -62,10 +63,10 @@ Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `
 - [x] Pruebas unitarias (`pnpm test`) y e2e (`pnpm run test:e2e`).
 - [x] Docker y configuración de Render (`Dockerfile`, `render.yaml`).
 
-### Pendiente
+### Despliegue
 
-- [ ] Ejecutar el despliegue en Render y registrar la URL pública en este README y en el informe.
-- [ ] Revisar la colección Postman contra la URL desplegada.
+- [x] Desplegado en Render: [https://compu3-tallergraphql-tutorlink.onrender.com/graphql](https://compu3-tallergraphql-tutorlink.onrender.com/graphql). Verificado con introspección, `health`, `login` y `users`.
+- [ ] Revisar la colección Postman completa contra la URL desplegada.
 
 ### Dominio TutorLink (REST → GraphQL)
 

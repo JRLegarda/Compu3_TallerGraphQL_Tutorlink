@@ -18,7 +18,7 @@ Documento de referencia que relaciona cada requisito del enunciado (`docs/2026B-
 | Manejo de errores | Códigos estables en `extensions.code`, sin stacktraces | `src/common/graphql/format-error.ts` |
 | Validación de entrada | `class-validator` en todos los inputs, con `whitelist` y `forbidNonWhitelisted` | `src/*/dto/` |
 | Documentación y archivo para revisar | README, guías en `docs/` y colección Postman | `README.md`, `docs/`, `postman/` |
-| Despliegue en la nube | Preparado (Dockerfile y blueprint de Render); pendiente de ejecutar | `Dockerfile`, `render.yaml`, `docs/despliegue.md` |
+| Despliegue en la nube | Desplegado en Render: https://compu3-tallergraphql-tutorlink.onrender.com/graphql | `Dockerfile`, `render.yaml`, `docs/despliegue.md` |
 
 ## 2. Reglas de negocio de TutorLink que se conservan
 
