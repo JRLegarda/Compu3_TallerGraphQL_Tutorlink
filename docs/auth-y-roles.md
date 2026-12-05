@@ -1,34 +1,36 @@
 # Autenticación, roles y seed
 
-Guía del track A (users/auth) para el equipo y la sustentación.
+## 1. Roles
 
-## Roles
-
-| Rol GraphQL / DB | Equivalencia enunciado | Qué puede hacer |
+| Rol (GraphQL / base de datos) | Equivalente en el enunciado | Qué puede hacer |
 |---|---|---|
-| `admin` | superadmin | Todo lo autenticado + `updateUserRoles` + `deactivateUser` |
-| `student` | usuario regular | `me`, `logout`, `users`, `user`; crear cuenta vía `signup` |
-| `tutor` | dominio TutorLink | Mismo acceso autenticado que student (por ahora); B/C lo usarán en bookings |
+| `ADMIN` / `admin` | Superadmin | Todo lo autenticado; administra usuarios (`createUser`, `updateUser`, `updateUserRoles`, `deactivateUser`); ve todas las reservas (`allBookings`) y reseñas (`allReviews`); confirma o completa reservas de cualquier tutor; elimina reservas y reseñas de cualquiera |
+| `STUDENT` / `student` | Usuario regular | Crea reservas (`createBooking`) y reseñas (`createReview`) sobre sus propias reservas; edita sus reservas pendientes y elimina las pendientes o canceladas; consulta sus reservas y reseñas |
+| `TUTOR` / `tutor` | Dominio TutorLink | Confirma y completa reservas en las que es el tutor; cancela sus reservas; consulta sus reservas y las reseñas que recibió |
 
-Nuevos registros (`signup`) siempre reciben `[student]`.
+Los registros nuevos (`signup`) reciben siempre el rol `student`. Un usuario puede tener varios roles (por ejemplo, `student` y `tutor`).
 
-## JWT
+Reglas de administración:
+- El admin no puede quitarse a sí mismo el rol `admin`.
+- El admin no puede desactivarse a sí mismo.
 
-1. `signup` o `login` → respuesta incluye `token` (expira según `JWT_EXPIRES_IN`, default `1h`).
-2. Enviar en cada operación protegida:
+## 2. JWT
+
+1. `signup` o `login` devuelven un `token`. Expira según `JWT_EXPIRES_IN` (por defecto `1h`).
+2. Cada operación protegida debe enviar el encabezado:
 
 ```http
 Authorization: Bearer <token>
 ```
 
-3. El payload incluye `id`, `email` y `tokenVersion`.
-4. `logout` y `deactivateUser` incrementan `tokenVersion` → el JWT anterior deja de ser válido.
+3. El payload contiene `id`, `email` y `tokenVersion`.
+4. `logout`, `deactivateUser` y cualquier cambio de contraseña o desactivación con `updateUser` incrementan `tokenVersion`. Los tokens anteriores dejan de ser válidos.
 
-Implementación: `JwtStrategy` + `GraphQlAuthGuard` (lee `req` del context GraphQL) + `@Auth(...roles)`.
+Implementación: `JwtStrategy` valida el token y que el usuario siga activo; `GraphQlAuthGuard` lee `req` del contexto GraphQL; `UserRoleGuard` comprueba los roles declarados con `@Auth(...roles)`.
 
-## Seed (destructivo)
+## 3. Seed (destructivo)
 
-Mutation pública protegida por clave (no por JWT):
+`runSeed` es una mutación pública protegida por una clave, no por JWT:
 
 ```graphql
 mutation {
@@ -41,25 +43,27 @@ mutation {
 }
 ```
 
-`key` debe coincidir con `SEED_KEY` en `.env`.
+`key` debe coincidir con `SEED_KEY` del entorno. El seed borra, en orden de llaves foráneas, `review`, `booking` y `user`, y después carga las cuentas demo.
 
-### Qué carga
+### Cuentas cargadas
 
-| Usuario | Email (default) | Password | Roles |
+| Usuario | Correo | Contraseña | Roles |
 |---|---|---|---|
-| Admin | `ADMIN_EMAIL` (`admin@tutorlink.com`) | `ADMIN_PASSWORD` | `admin` |
+| Admin | `ADMIN_EMAIL` (por defecto `admin@tutorlink.com`) | `ADMIN_PASSWORD` | `admin` |
 | Estudiante | `ana@example.com` | `Secreta123` | `student` |
 | Estudiante | `luis@example.com` | `Secreta123` | `student` |
 | Tutor | `tutor1@example.com` | `Secreta123` | `tutor` |
 | Tutor | `tutor2@example.com` | `Secreta123` | `tutor` |
 
-**Importante:** `runSeed` borra todos los users actuales. Cuando existan bookings/reviews, el seed deberá borrar esas tablas primero (orden FK).
+Estas contraseñas son públicas. El seed no debe ejecutarse en un entorno con datos reales.
 
-## Flujo recomendado de demo
+## 4. Flujo recomendado de demostración
 
-1. `runSeed(key: ...)`
-2. `login` con el admin → copiar token
-3. Header `Authorization: Bearer …`
-4. `users` / `me`
-5. `updateUserRoles` sobre un student (p. ej. agregar `tutor`)
-6. `logout` y comprobar que el token viejo falla en `me`
+1. `runSeed` con la clave de `SEED_KEY`.
+2. `login` con el admin y copiar el token.
+3. Enviar el token en `Authorization: Bearer …`.
+4. Consultar `me` y `users`.
+5. `updateUserRoles` sobre un `student` para agregarle el rol `tutor`.
+6. `logout` y comprobar que el token anterior falla en `me`.
+
+El flujo completo de reservas y reseñas está en [`bookings.md`](bookings.md) y [`reviews.md`](reviews.md).
