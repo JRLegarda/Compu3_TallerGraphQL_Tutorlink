@@ -14,7 +14,7 @@
 
 | Elemento | Enlace |
 |---|---|
-| Repositorio | https://github.com/JRLegarda/Compu3_TallerGraphQL_Tutorlink (rama `dev`) |
+| Repositorio | https://github.com/JRLegarda/Compu3_TallerGraphQL_Tutorlink (rama `main`) |
 | API desplegada | https://compu3-tallergraphql-tutorlink.onrender.com/graphql |
 | Revisión de funcionalidades | `postman/TutorLink-GraphQL.postman_collection.json` (Postman) y `graphql/demo.graphql` (GraphiQL) |
 | Guía de instalación y ejecución | `README.md` |
@@ -171,11 +171,11 @@ El servicio está desplegado y el seed cargó las cuentas demo (`admin`, `ana`, 
 | B | Módulo `Booking`, administración de usuarios, formato de errores, pruebas de reservas, despliegue (Docker, Render), informe | `feature/bookings`, `feature/deploy`, `feature/cierre-entrega` |
 | C | Módulo `Review`, relación con `Booking`, fragments, colección Postman, documentación de reseñas | `feature/review-model`, `feature/review-rules`, `feature/review-api`, `feature/review-seed`, `feature/review-evidence`, `feature/review-tests` |
 
-Todas las ramas se fusionaron en `dev` por Pull Request.
+Las ramas de trabajo se fusionaron en `dev` por Pull Request y, al cierre de la entrega, el resultado se consolidó en **`main`** (rama principal del repositorio).
 
 ## 14. Guía de revisión
 
-1. Clonar el repositorio y cambiar a `dev`.
+1. Clonar el repositorio y usar la rama **`main`**.
 2. Seguir la sección *Cómo correr en local* del README.
 3. Ejecutar `runSeed` y después las operaciones de `graphql/demo.graphql` o la colección Postman.
 4. Revisar la matriz de la sección 5 con los tokens de `ana`, `luis`, `tutor1` y `admin`.
@@ -183,4 +183,10 @@ Todas las ramas se fusionaron en `dev` por Pull Request.
 
 ## 15. Uso de herramientas de IA
 
-[Completar según la política del curso.]
+En la elaboración del taller se usaron agentes y modelos de IA como apoyo al desarrollo y a la documentación, entre ellos:
+
+- **Cursor** (agente de código en el IDE), incluyendo asistentes como el agente Composer / Auto de Cursor.
+- **Claude** (familia de modelos de Anthropic), para razonamiento, revisión de diseño y apoyo en implementación.
+- **DeepSeek**, como modelo adicional para asistencia en código y redacción técnica.
+
+La IA se empleó para acelerar la traducción REST → GraphQL, proponer estructura de módulos/resolvers, ayudar con pruebas, documentación y despliegue. El equipo revisó, adaptó e integró el resultado (reglas de negocio de TutorLink, decisiones de diseño, commits y PRs) y es responsable del contenido entregado.

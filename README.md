@@ -6,7 +6,7 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 |---|---|
 | **Curso** | Computación en Internet III |
 | **Taller** | Backend GraphQL (Node.js + TypeScript) |
-| **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
+| **Rama principal** | `main` |
 | **API desplegada** | [https://compu3-tallergraphql-tutorlink.onrender.com/graphql](https://compu3-tallergraphql-tutorlink.onrender.com/graphql) |
 | **Playground local** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
@@ -285,9 +285,8 @@ Todos los errores llegan en `errors[]` con un `extensions.code` estable. En erro
 
 ## Flujo de Git
 
-- **`dev`**: integración. Todas las ramas de trabajo se fusionan aquí por Pull Request.
-- **`main`**: solo al cierre de la entrega.
-- Las ramas de trabajo salen de `dev` actualizado y usan nombres `feature/<tema>`.
+- **`main`**: rama principal de la entrega. Contiene el código estable del taller.
+- Durante el desarrollo se usó **`dev`** como rama de integración; las features se fusionaron ahí por Pull Request y al cierre se consolidó en `main`.
 - Los commits siguen Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ---
