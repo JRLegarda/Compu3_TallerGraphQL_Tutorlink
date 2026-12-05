@@ -7,15 +7,17 @@ API GraphQL de **TutorLink**, marketplace de tutorías universitarias. Este repo
 | **Curso** | Computación en Internet III |
 | **Taller** | Backend GraphQL (Node.js + TypeScript) |
 | **Branch base de desarrollo** | `dev` (`main` solo al cierre de la entrega) |
-| **Playground** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
+| **API desplegada** | [https://compu3-tallergraphql-tutorlink.onrender.com/graphql](https://compu3-tallergraphql-tutorlink.onrender.com/graphql) |
+| **Playground local** | [http://localhost:9000/graphql](http://localhost:9000/graphql) |
 
-**Docs del track A**
+**Documentación**
 
-- [`docs/alcance-taller.md`](docs/alcance-taller.md) — enunciado ↔ dominio TutorLink
-- [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demo
+- [`docs/informe-entrega.md`](docs/informe-entrega.md) — informe completo de la entrega
+- [`docs/alcance-taller.md`](docs/alcance-taller.md) — requisitos del enunciado y su implementación
+- [`docs/auth-y-roles.md`](docs/auth-y-roles.md) — JWT, roles, seed y flujo de demostración
+- [`docs/bookings.md`](docs/bookings.md) — módulo Booking: estados, reglas y operaciones
+- [`docs/reviews.md`](docs/reviews.md) — módulo Review, fragments, evidencias y casos de error
 - [`docs/despliegue.md`](docs/despliegue.md) — Docker y Render
-- [`docs/reviews.md`](docs/reviews.md) — módulo relacionado, fragments, evidencias y casos de error
-- [`docs/bookings.md`](docs/bookings.md) — módulo principal: estados, reglas y tipos de entrada
 
 ---
 
@@ -25,8 +27,8 @@ Partir de una API REST existente y exponer la misma funcionalidad vía GraphQL:
 
 - Gestión de usuarios con roles (`admin` ≈ superadmin, `student` ≈ usuario regular; `tutor` por dominio TutorLink).
 - Autenticación/autorización con JWT.
-- Módulo principal con CRUD y ownership (bookings — integrante B).
-- Módulo relacionado (reviews — integrante C).
+- Módulo principal con CRUD y ownership (`Booking`).
+- Módulo relacionado (`Review`, ligado a `Booking`).
 - Consultas, mutaciones, fragments, validaciones y manejo de errores.
 - README, evidencias de prueba y despliegue en nube.
 
@@ -47,41 +49,33 @@ Patrón de clase: resolvers, `@InputType` / `@ObjectType`, `GraphQlAuthGuard`, `
 
 ---
 
-## Estado actual del proyecto
+## Estado del proyecto
 
-### Hecho (track A — base users/auth)
+### Implementado
 
-- [x] Scaffold Nest + dependencias GraphQL / TypeORM / JWT / Passport / bcrypt.
-- [x] `ConfigModule`, `GraphQLModule` (Apollo), `TypeOrmModule`, bootstrap puerto `9000`.
-- [x] Entidad `User`, roles, JWT (`tokenVersion`), guards y decorators GraphQL.
-- [x] Ops: `signup`, `login`, `logout`, `me`, `users`, `user`, `updateUserRoles`, `deactivateUser`.
-- [x] Seed GraphQL `runSeed` (admin + estudiantes + tutores demo).
-- [x] Documentación de alcance, auth/roles y este README.
-
-### Hecho (track B — bookings)
-
+- [x] Usuarios, roles (`admin`, `student`, `tutor`), JWT con invalidación por `tokenVersion` y guards por rol.
+- [x] Administración de usuarios: `createUser`, `updateUser`, `updateUserRoles`, `deactivateUser`.
 - [x] Módulo `Booking`: CRUD, flujo de estados, ownership y control de cruces de horario.
-- [x] `createUser` / `updateUser` para el admin.
-- [x] Errores GraphQL uniformes y sin stacktraces.
-- [x] Pruebas e2e (`test/booking.e2e-spec.ts`).
+- [x] Módulo `Review`: CRUD, relación 1:1 con `Booking` y resolvers en ambos sentidos.
+- [x] Fragments, colección Postman y casos de error documentados.
+- [x] Errores GraphQL con códigos estables y sin stacktraces.
+- [x] Seed destructivo protegido por clave.
+- [x] Pruebas unitarias (`pnpm test`) y e2e (`pnpm run test:e2e`).
+- [x] Docker y configuración de Render (`Dockerfile`, `render.yaml`).
 
-### Hecho (track C — reviews y evidencias)
+### Despliegue
 
-- [x] Módulo `Review` relacionado 1:1 con `Booking`, con CRUD y field resolvers en ambos sentidos.
-- [x] Fragments en `graphql/demo.graphql` y colección Postman con casos de éxito y error.
-- [x] Pruebas e2e (`test/review.e2e-spec.ts`).
-
-### Pendiente (equipo)
-
-- [ ] Deploy en nube + README/sustentación final (track A al cierre).
+- [x] Desplegado en Render: [https://compu3-tallergraphql-tutorlink.onrender.com/graphql](https://compu3-tallergraphql-tutorlink.onrender.com/graphql). Verificado con introspección, `health`, `login` y `users`.
+- [ ] Revisar la colección Postman completa contra la URL desplegada.
 
 ### Dominio TutorLink (REST → GraphQL)
 
-| REST (Nest) | GraphQL (este repo) | Responsable |
-|---|---|---|
-| Users + JWT + roles | `User` + `Seed` | Integrante A |
-| Bookings | Módulo principal | Integrante B |
-| Reviews | Módulo relacionado | Integrante C |
+| REST (Nest) | GraphQL (este repo) |
+|---|---|
+| Users, JWT y roles | `User`, `signup`, `login`, roles y guards |
+| Bookings | `Booking` (módulo principal) |
+| Reviews | `Review` (módulo relacionado) |
+| TutorProfile y Subject | No portados; ver [Dificultades](#dificultades-y-alcance-no-desarrollado) |
 
 ---
 
@@ -289,17 +283,12 @@ Todos los errores llegan en `errors[]` con un `extensions.code` estable. En erro
 
 ---
 
-## Flujo de Git del equipo
+## Flujo de Git
 
-- **`dev`**: integración continua. Todas las PRs apuntan aquí.
-- **`main`**: solo al cerrar el taller.
-- Track A (cerrado en código de users/auth/seed):
-  - `feature/graphql-typeorm-setup`
-  - `feature/user-auth-infrastructure`
-  - `feature/user-auth-operations`
-  - `feature/seed-and-user-docs`
-
-B y C: branches desde `dev` actualizado (`feature/bookings`, `feature/reviews-docs`).
+- **`dev`**: integración. Todas las ramas de trabajo se fusionan aquí por Pull Request.
+- **`main`**: solo al cierre de la entrega.
+- Las ramas de trabajo salen de `dev` actualizado y usan nombres `feature/<tema>`.
+- Los commits siguen Conventional Commits (`feat:`, `fix:`, `docs:`, `test:`, `chore:`).
 
 ---
 
@@ -337,6 +326,7 @@ docs/
 ├── auth-y-roles.md
 ├── bookings.md
 ├── despliegue.md
+├── informe-entrega.md
 └── reviews.md
 graphql/demo.graphql       # fragments y operaciones de demo
 postman/                   # colección de evidencias
